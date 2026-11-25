@@ -8,6 +8,7 @@ on:
 
 jobs:
   create-pr:
+    if: github.repository == 'kongdr418/OnmyojiAutoScript'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code

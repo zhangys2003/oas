@@ -25,6 +25,8 @@
 
 ### [文档](https://runhey.github.io/OnmyojiAutoScript-website/)
 
+[个人维护说明](docs/local-maintenance.md) · [Windows 运行包](https://github.com/zhangys2003/oas/releases)
+
 #### 主仓库: [https://github.com/runhey/OnmyojiAutoScript](https://github.com/runhey/OnmyojiAutoScript)
 
 </div>
