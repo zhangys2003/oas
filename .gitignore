@@ -315,3 +315,5 @@ tasks/DraftDuel/model/*.onnx
 
 # DraftDuel runtime roster and automatic deployment coordination
 /assets/DraftDuel/duel_share/
+
+/.local-backups/
