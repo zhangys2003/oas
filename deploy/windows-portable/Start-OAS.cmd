@@ -8,6 +8,8 @@ set "probe=http://127.0.0.1:22288/home/test"
 
 if not exist "%backend%\toolkit\.dependencies-ready" (
     echo Installing bundled Python dependencies...
+    "%python%" -m pip --disable-pip-version-check install --no-index --find-links "%~dp0wheels" --force-reinstall pip==23.1.2 wheel==0.40.0
+    if errorlevel 1 goto setup_failed
     "%python%" -m pip --disable-pip-version-check install --no-index --find-links "%~dp0wheels" -r "%backend%\requirements.txt"
     if errorlevel 1 goto setup_failed
     "%python%" -m pip --disable-pip-version-check check
