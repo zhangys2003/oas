@@ -265,6 +265,7 @@ class CustomMoonSea(MoonSea):
     def run_on_ms_store(self):
         logger.hr('shop land')
         timeout = Timer(90).start()
+        purchased_skills = set()
         self.wait_animate_stable(self.C_STORE_ANIMATE_KEEP, timeout=5)
         last_coin = self.coin_num if self.coin_num > 0 else None
         coin_read_failed_since = None
@@ -286,6 +287,7 @@ class CustomMoonSea(MoonSea):
             candidates = self._needed_skills()
             if not candidates:
                 candidates = self.skill_targets
+            candidates = [skill for skill in candidates if skill.name not in purchased_skills]
             self.screenshot()
             coin = self.get_coin_num(self.O_COIN_NUM)
             if coin > 0:
@@ -319,6 +321,7 @@ class CustomMoonSea(MoonSea):
                 scroll_count = 0
                 if self.coin_num < 400 or not self.refresh_store(self.I_STORE_REFRESH, self.O_STORE_REFRESH_TIME):
                     break
+                purchased_skills.clear()
                 self.wait_animate_stable(self.C_STORE_ANIMATE_KEEP, timeout=3)
                 self.screenshot()
                 continue
@@ -328,6 +331,7 @@ class CustomMoonSea(MoonSea):
                 logger.warning(f'Purchase confirmation timed out: {skill.name}; rescan store')
                 scroll_pending = True
                 continue
+            purchased_skills.add(skill.name)
             self._record_skill(skill)
             if scroll_count >= 2:
                 scroll_direction = 'up' if scroll_direction == 'down' else 'down'
@@ -345,10 +349,10 @@ class CustomMoonSea(MoonSea):
             if self.click_ui_confirm(interval=0.7):
                 continue
             coins = self.get_coin_num(self.O_COIN_NUM)
-            # A valid 0 is possible after spending the last 300 coins; OCR
+            # A valid 0 is possible after spending the last available coins; OCR
             # failures are handled by the timeout and never count as a purchase
             # when there was more balance available.
-            if coins <= balance - 300 and (coins > 0 or balance == 300):
+            if coins < balance and (coins > 0 or balance == 300):
                 self.coin_num = coins
                 return True
         return False
