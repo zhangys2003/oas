@@ -120,11 +120,13 @@ class CustomMoonSea(MoonSea):
 
     def _start_reward_action(self, button, skill: SkillTarget = None) -> bool:
         snapshot = self._reward_stage_header()
-        if not self.appear_then_click(button, interval=2.5):
+        if not self.appear_then_click(button, interval=0.8):
             return False
         self.reward_action_pending = True
         self.reward_action_skill = skill
-        self.reward_action_until = monotonic() + 4.5
+        # Keep a short guard against the main loop clicking the next reward
+        # while the previous tap is still being animated.
+        self.reward_action_until = monotonic() + 0.8
         self.reward_action_snapshot = snapshot
         self.reward_action_changed_frames = 0
         self.reward_action_missing_since = None
@@ -174,7 +176,7 @@ class CustomMoonSea(MoonSea):
             if self.reward_action_missing_since is None:
                 self.reward_action_missing_since = now
                 return True
-            if now - self.reward_action_missing_since < 2.5:
+            if now - self.reward_action_missing_since < 0.35:
                 return True
 
         if self.reward_action_skill is not None:
