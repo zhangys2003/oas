@@ -36,6 +36,15 @@
     "description": "町中"
   },
   {
+    "itemName": "main_goto_town_large_17",
+    "imageName": "main17_main_goto_town_large_17.png",
+    "roiFront": "1010,340,26,42",
+    "roiBack": "936,292,179,150",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "町中（大字样）"
+  },
+  {
     "itemName": "pet_house_17",
     "imageName": "main17_pet_house_17.png",
     "roiFront": "1244,428,33,28",

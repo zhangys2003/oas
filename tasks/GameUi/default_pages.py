@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from tasks.ActivityShikigami.assets import ActivityShikigamiAssets
+from tasks.Component.Costume.assets import CostumeAssets
+from tasks.Component.Costume.config import MainType
 from tasks.Component.GeneralInvite.assets import GeneralInviteAssets
 from tasks.Component.SwitchAccount.assets import SwitchAccountAssets
 from tasks.Exploration.assets import ExplorationAssets
@@ -164,10 +166,19 @@ page_summon = Page(GameUiAssets.I_CHECK_SUMMON, category="global")
 page_summon.connect(page_main, GlobalGameAssets.I_UI_BACK_YELLOW, key="page_summon->page_main")
 page_main.connect(page_summon, GameUiAssets.I_MAIN_GOTO_SUMMON, key="page_main->page_summon")
 
+
+def main_to_town(task) -> bool:
+    if task.appear_then_click(GameUiAssets.I_MAIN_GOTO_TOWN, interval=0.8):
+        return True
+    if task.config.global_game.costume_config.costume_main_type == MainType.COSTUME_MAIN_17:
+        return task.appear_then_click(CostumeAssets.I_MAIN_GOTO_TOWN_LARGE_17, interval=0.8)
+    return False
+
+
 # 町中主页。
 page_town = Page(GameUiAssets.I_CHECK_TOWN, category="global")
 page_town.connect(page_main, GameUiAssets.I_TOWN_GOTO_MAIN, key="page_town->page_main")
-page_main.connect(page_town, GameUiAssets.I_MAIN_GOTO_TOWN, key="page_main->page_town")
+page_main.connect(page_town, main_to_town, key="page_main->page_town")
 
 # 町中区域页面。
 page_entertainment = Page(GameUiAssets.I_CHECK_ENTERTAINMENT, category="global")
