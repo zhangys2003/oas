@@ -1,0 +1,83 @@
+[
+  {
+    "itemName": "skill_rampage",
+    "imageName": "ms_skill_rampage.png",
+    "roiFront": "185,190,66,52",
+    "roiBack": "139,165,722,103",
+    "method": "Multi-scale template matching",
+    "threshold": 0.8,
+    "description": "六道·暴虐（战后选卡）"
+  },
+  {
+    "itemName": "store_rampage",
+    "imageName": "ms_skill_rampage.png",
+    "roiFront": "870,117,66,52",
+    "roiBack": "682,100,455,571",
+    "method": "Multi-scale template matching",
+    "threshold": 0.82,
+    "description": "六道·暴虐（宁息商店）"
+  },
+  {
+    "itemName": "imitate_rampage",
+    "imageName": "ms_skill_rampage.png",
+    "roiFront": "835,190,66,52",
+    "roiBack": "794,174,358,268",
+    "method": "Multi-scale template matching",
+    "threshold": 0.82,
+    "description": "六道·暴虐（神秘仿造）"
+  },
+  {
+    "itemName": "skill_avatar",
+    "imageName": "ms_skill_avatar.png",
+    "roiFront": "185,190,66,52",
+    "roiBack": "139,165,722,103",
+    "method": "Multi-scale template matching",
+    "threshold": 0.8,
+    "description": "妖力化身（战后选卡）"
+  },
+  {
+    "itemName": "store_avatar",
+    "imageName": "ms_skill_avatar.png",
+    "roiFront": "870,117,66,52",
+    "roiBack": "682,100,455,571",
+    "method": "Multi-scale template matching",
+    "threshold": 0.82,
+    "description": "妖力化身（宁息商店）"
+  },
+  {
+    "itemName": "imitate_avatar",
+    "imageName": "ms_skill_avatar.png",
+    "roiFront": "835,190,66,52",
+    "roiBack": "794,174,358,268",
+    "method": "Multi-scale template matching",
+    "threshold": 0.82,
+    "description": "妖力化身（神秘仿造）"
+  },
+  {
+    "itemName": "skill_judgment",
+    "imageName": "ms_skill_judgment.png",
+    "roiFront": "185,190,66,52",
+    "roiBack": "139,165,722,103",
+    "method": "Multi-scale template matching",
+    "threshold": 0.8,
+    "description": "六道·断罪（战后选卡）"
+  },
+  {
+    "itemName": "store_judgment",
+    "imageName": "ms_skill_judgment.png",
+    "roiFront": "870,117,66,52",
+    "roiBack": "682,100,455,571",
+    "method": "Multi-scale template matching",
+    "threshold": 0.82,
+    "description": "六道·断罪（宁息商店）"
+  },
+  {
+    "itemName": "imitate_judgment",
+    "imageName": "ms_skill_judgment.png",
+    "roiFront": "835,190,66,52",
+    "roiBack": "794,174,358,268",
+    "method": "Multi-scale template matching",
+    "threshold": 0.82,
+    "description": "六道·断罪（神秘仿造）"
+  }
+]

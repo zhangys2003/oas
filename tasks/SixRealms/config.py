@@ -14,6 +14,7 @@ from tasks.Component.SwitchSoul.switch_soul_config import SwitchSoulConfig
 
 class SixRealmsType(str, Enum):
     MOON_SEA = 'MoonSea'
+    MOON_SEA_CUSTOM = 'MoonSeaCustom'
     PEACOCK_KINGDOM = 'PeacockKingdom'
 
 

@@ -169,6 +169,26 @@ class SixRealmsAssets:
 	I_SKILL105 = RuleImage(roi_front=(178,187,80,69), roi_back=(112,149,779,151), threshold=0.8, method="Template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill105.png")
 
 
+	# Image Rule Assets
+	# 六道·暴虐（战后选卡）
+	I_SKILL_RAMPAGE = RuleImage(roi_front=(185,190,66,52), roi_back=(139,165,722,103), threshold=0.8, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill_rampage.png")
+	# 六道·暴虐（宁息商店）
+	I_STORE_RAMPAGE = RuleImage(roi_front=(870,117,66,52), roi_back=(682,100,455,571), threshold=0.82, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill_rampage.png")
+	# 六道·暴虐（神秘仿造）
+	I_IMITATE_RAMPAGE = RuleImage(roi_front=(835,190,66,52), roi_back=(794,174,358,268), threshold=0.82, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill_rampage.png")
+	# 妖力化身（战后选卡）
+	I_SKILL_AVATAR = RuleImage(roi_front=(185,190,66,52), roi_back=(139,165,722,103), threshold=0.8, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill_avatar.png")
+	# 妖力化身（宁息商店）
+	I_STORE_AVATAR = RuleImage(roi_front=(870,117,66,52), roi_back=(682,100,455,571), threshold=0.82, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill_avatar.png")
+	# 妖力化身（神秘仿造）
+	I_IMITATE_AVATAR = RuleImage(roi_front=(835,190,66,52), roi_back=(794,174,358,268), threshold=0.82, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill_avatar.png")
+	# 六道·断罪（战后选卡）
+	I_SKILL_JUDGMENT = RuleImage(roi_front=(185,190,66,52), roi_back=(139,165,722,103), threshold=0.8, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill_judgment.png")
+	# 六道·断罪（宁息商店）
+	I_STORE_JUDGMENT = RuleImage(roi_front=(870,117,66,52), roi_back=(682,100,455,571), threshold=0.82, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill_judgment.png")
+	# 六道·断罪（神秘仿造）
+	I_IMITATE_JUDGMENT = RuleImage(roi_front=(835,190,66,52), roi_back=(794,174,358,268), threshold=0.82, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill_judgment.png")
+
 	# Ocr Rule Assets
 	# 有多少钱 
 	O_COIN_NUM = RuleOcr(roi=(1171,23,59,31), area=(1171,23,59,31), mode="Digit", method="Default", keyword="", name="coin_num")

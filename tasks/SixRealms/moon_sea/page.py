@@ -12,8 +12,18 @@ page_ms_prepare = Page(any_of(SixRealmsAssets.I_MSTART_CONFIRM, SixRealmsAssets.
 # 月之海主界面
 page_ms_main = Page(any_of(SixRealmsAssets.I_MS_CHECK_MAIN, SixRealmsAssets.I_BOSS_FIRE_PREPARE),
                     category="moon_sea", priority=25)
+
+
+def choose_first_skill(task) -> bool:
+    choose = getattr(task, "choose_first_skill", None)
+    if choose is not None:
+        return choose()
+    return task.appear_then_click(SixRealmsAssets.I_MFIRST_SKILL, interval=1.5)
+
+
 page_ms_prepare.connect(page_ms_main, sequence(SixRealmsAssets.I_MSTART_CONFIRM,
-                                               SixRealmsAssets.I_MSTART_CONFIRM2, SixRealmsAssets.I_MFIRST_SKILL,
+                                               SixRealmsAssets.I_MSTART_CONFIRM2,
+                                               choose_first_skill,
                                                success_index=2),
                         key="page_ms_prepare->page_ms_main")
 # 挑战页面
