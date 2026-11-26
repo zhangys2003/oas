@@ -29,7 +29,7 @@ class CustomMoonSea(MoonSea):
 
     @property
     def star_enemy(self):
-        return self.C_NPC_FIRE_RIGHT
+        return self.C_STAR_BOSS
 
     @cached_property
     def skill_targets(self):

@@ -50,7 +50,8 @@ page_ms_main.connect(page_ms_chaos_land, SixRealmsAssets.I_MS_LAND_CHAOS, key="p
 
 # 星之屿
 page_ms_star_land = Page(SixRealmsAssets.I_STAR_DANGER, category="moon_sea")
-page_ms_star_land.connect(page_ms_challenge, SixRealmsAssets.C_NPC_FIRE_LEFT, key="page_ms_star_land->page_ms_challenge")
+page_ms_star_land.connect(page_ms_challenge, lambda task: getattr(task, "star_enemy", SixRealmsAssets.C_NPC_FIRE_LEFT),
+                          key="page_ms_star_land->page_ms_challenge")
 page_ms_challenge.connect(page_ms_star_land, GlobalGameAssets.I_UI_BACK_BLUE, key="page_ms_challenge->page_ms_star_land")
 page_ms_main.connect(page_ms_star_land, SixRealmsAssets.I_MS_LAND_STAR, key="page_ms_main->page_ms_star_land")
 

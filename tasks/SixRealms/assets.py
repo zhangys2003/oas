@@ -22,6 +22,8 @@ class SixRealmsAssets:
 	C_NPC_FIRE_LEFT = RuleClick(roi_front=(465,258,102,123), roi_back=(465,258,102,123), name="npc_fire_left")
 	# description 
 	C_NPC_FIRE_RIGHT = RuleClick(roi_front=(792,278,90,129), roi_back=(792,278,90,129), name="npc_fire_right")
+	# 星之屿右侧星之子
+	C_STAR_BOSS = RuleClick(roi_front=(836,269,24,26), roi_back=(836,269,24,26), name="star_boss")
 	# 中间的精英 
 	C_NPC_FIRE_CENTER = RuleClick(roi_front=(668,211,110,171), roi_back=(668,211,110,171), name="npc_fire_center")
 	# 默认的 
