@@ -135,9 +135,10 @@ class CustomMoonSea(MoonSea):
 
     def _reward_stage_header(self):
         image = self.device.image
-        # The round counter is in the centered title ("1/2" -> "2/2").
+        # Compare only the changing round digit; the rest of the title is identical.
         height, width = image.shape[:2]
-        return image[0:int(height * 0.10), int(width * 0.35):int(width * 0.70)].copy()
+        return image[int(height * 0.015):int(height * 0.075),
+                     int(width * 0.49):int(width * 0.515)].copy()
 
     def _reward_stage_changed(self) -> bool:
         if self.reward_action_snapshot is None:
