@@ -110,7 +110,20 @@ class CustomMoonSea(MoonSea):
         return [skill for skill in self.skill_targets if self._skill_level(skill) < skill.level]
 
     def needs_shop(self):
-        return bool(self._needed_skills()) or self.coin_num >= 600
+        return bool(self._needed_skills())
+
+    def _filter_island(self, appeared_islands):
+        remain_turns = self.get_remain_turns(self.O_REMAIN_TURNS)
+        appeared_shop = self.appear(self.I_MS_LAND_SHOP)
+        # 最后一个回合前仍缺技能且未出现商店时，至少有 500 金币才主动开启商店。
+        if remain_turns <= 1 and not appeared_shop and self.coin_num >= 500 and self.needs_shop():
+            if self.open_shop(self.I_M_STORE_ACTIVITY, pages.page_ms_shop_land):
+                return []
+        # 商店已出现但金币不足且还有其他岛屿时，先跳过商店攒钱。
+        if appeared_shop and len(appeared_islands) >= 2 and self.coin_num < 300 and remain_turns > 1:
+            logger.info('Money is not enough, choose other land')
+            appeared_islands.remove(self.I_MS_LAND_SHOP)
+        return appeared_islands
 
     def _finish_reward_round(self):
         if self.reward_origin == 'star':
