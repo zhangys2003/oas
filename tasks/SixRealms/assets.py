@@ -30,6 +30,13 @@ class SixRealmsAssets:
 	C_ISLAND_ENTER = RuleClick(roi_front=(1,0,101,101), roi_back=(1,0,101,101), name="island_enter")
 
 
+	# Swipe Rule Assets
+	# 宁息商店向下查看商品
+	S_MS_STORE_SCROLL_UP = RuleSwipe(roi_front=(885,590,20,20), roi_back=(885,190,20,20), mode="vector", name="ms_store_scroll_up")
+	# 宁息商店向上返回商品
+	S_MS_STORE_SCROLL_DOWN = RuleSwipe(roi_front=(885,190,20,20), roi_back=(885,590,20,20), mode="vector", name="ms_store_scroll_down")
+
+
 	# Image Rule Assets
 	# 椒图选中 
 	I_MSHOUZU_SELECT = RuleImage(roi_front=(544,179,199,438), roi_back=(544,179,199,438), threshold=0.8, method="Template matching", file="./tasks/SixRealms/moon_sea/ms/ms_mshouzu_select.png")

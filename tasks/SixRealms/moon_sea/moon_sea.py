@@ -44,7 +44,7 @@ class MoonSea(BaseMoonSea):
             pages.page_ms_battle_land: self.run_on_ms_battle,
             pages.page_ms_challenge: self.run_on_ms_challenge,
             pages.page_ms_map: lambda : self.goto_page(pages.page_ms_main),
-            pages.page_ms_exit: lambda : self.click(pages.random_click(ltrb=(True, False, False, False)), interval=1.2),
+            pages.page_ms_exit: lambda : self.click(pages.random_click(ltrb=(False, False, False, True)), interval=1.2),
             pages.page_sr_prepare_exit: lambda : self.goto_page(pages.page_ms_prepare),
             pages.page_sr_open_store: lambda : self.goto_page(pages.page_ms_main),
             pages.page_battle_prepare: self.run_on_ms_challenge,
@@ -97,7 +97,7 @@ class MoonSea(BaseMoonSea):
                 not self.use_double_reward or not self.appear(self.I_SR_DOUBLE_REWARD_USE)):
             self.appear_then_click(self.I_SR_DOUBLE_REWARD_CANCEL, interval=1.5)
         else:
-            self.click(pages.random_click(), interval=1.2)
+            self.click(pages.random_click(ltrb=(False, False, True, True)), interval=2.5)
 
     def _filter_island(self, appeared_islands: list[RuleImage]) -> list[RuleImage]:
         remain_turns = self.get_remain_turns(self.O_REMAIN_TURNS)

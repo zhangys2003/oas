@@ -1,0 +1,16 @@
+[
+  {
+    "itemName": "ms_store_scroll_up",
+    "roiFront": "885,590,20,20",
+    "roiBack": "885,190,20,20",
+    "mode": "vector",
+    "description": "宁息商店向下查看商品"
+  },
+  {
+    "itemName": "ms_store_scroll_down",
+    "roiFront": "885,190,20,20",
+    "roiBack": "885,590,20,20",
+    "mode": "vector",
+    "description": "宁息商店向上返回商品"
+  }
+]

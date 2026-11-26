@@ -103,19 +103,24 @@ class SixRealmsCommon(GameUi, SixRealmsAssets):
         :return: 成功刷新返回True, 否则False
         """
         logger.info('Refresh store')
-        text = refresh_times_rule.ocr(self.device.image)
-        matches = re.search(f"剩\d+次", text)
-        if not matches:
-            logger.warning('Refresh time not match, exit')
-            return False
-        refresh_time = int(matches.group()[1])
+        text = str(refresh_times_rule.ocr(self.device.image))
+        matches = re.search(r'剩\s*(?:余\s*)?(\d+)\s*次', text)
+        if matches:
+            refresh_time = int(matches.group(1))
+        else:
+            # OCR may omit the surrounding Chinese characters while still reading the count.
+            matches = re.search(r'(\d+)', text)
+            if not matches:
+                logger.warning(f'Refresh time not recognized: {text!r}')
+                return False
+            refresh_time = int(matches.group(1))
         logger.info(f'Refresh time: {refresh_time}')
         if refresh_time <= 0:
             logger.warning('Refresh time is 0')
             return False
-        if not self.appear_then_click(refresh_rule):
+        if not self.appear_then_click(refresh_rule, interval=1):
             return False
-        self.wait_animate_stable(self.C_STORE_ANIMATE_KEEP, timeout=1.5)
+        self.wait_animate_stable(self.C_STORE_ANIMATE_KEEP, timeout=3)
         logger.info('Refresh store done')
         return True
 
@@ -201,4 +206,3 @@ class SixRealmsCommon(GameUi, SixRealmsAssets):
             return
         target_land = filtered_islands[0]  # 取第一个岛屿
         self.appear_then_click(target_land, interval=0.8)
-        
