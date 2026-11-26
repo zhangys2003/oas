@@ -204,7 +204,7 @@ class CustomMoonSea(MoonSea):
         if self.appear(self.I_UI_CONFIRM_SAMLL):
             self.click(self.I_UI_CONFIRM_SAMLL, interval=0.8)
             return BattleAction.CONTINUE
-        if self.appear(self.I_SELECT_3, interval=1.5):
+        if self.appear(self.I_SELECT_3, interval=0.2):
             context.is_win = True
             self.choose_battle_skill()
             return BattleAction.CONTINUE
