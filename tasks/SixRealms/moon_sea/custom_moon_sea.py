@@ -339,7 +339,12 @@ class CustomMoonSea(MoonSea):
             scroll_pending = True
         if timeout.reached():
             logger.warning('Store scan timed out')
-        self.goto_page(pages.page_ms_main)
+        # 商店的离开按钮固定在右下角，直接点击后再刷新页面识别，避免
+        # 导航器在商店识别不稳定时误走到六道主界面左上角的退出动作。
+        if self.appear_then_click(self.I_STORE_EXIT, interval=1.0):
+            self.goto_page(pages.page_ms_main, skip_first_screenshot=False)
+        else:
+            self.goto_page(pages.page_ms_main)
 
     def _confirm_purchase(self) -> bool:
         balance = self.coin_num
