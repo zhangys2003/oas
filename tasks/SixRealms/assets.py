@@ -172,6 +172,10 @@ class SixRealmsAssets:
 
 
 	# Image Rule Assets
+	# 洞察之力（宁息商店）
+	I_STORE_INSIGHT = RuleImage(roi_front=(870,117,66,52), roi_back=(682,100,455,571), threshold=0.82, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill105.png")
+	# 洞察之力（神秘仿造）
+	I_IMITATE_INSIGHT = RuleImage(roi_front=(835,190,66,52), roi_back=(794,174,358,268), threshold=0.82, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill105.png")
 	# 六道·暴虐（战后选卡）
 	I_SKILL_RAMPAGE = RuleImage(roi_front=(185,190,66,52), roi_back=(139,165,722,103), threshold=0.8, method="Multi-scale template matching", file="./tasks/SixRealms/moon_sea/ms/ms_skill_rampage.png")
 	# 六道·暴虐（宁息商店）

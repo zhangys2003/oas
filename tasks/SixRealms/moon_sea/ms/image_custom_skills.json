@@ -1,5 +1,23 @@
 [
   {
+    "itemName": "store_insight",
+    "imageName": "ms_skill105.png",
+    "roiFront": "870,117,66,52",
+    "roiBack": "682,100,455,571",
+    "method": "Multi-scale template matching",
+    "threshold": 0.82,
+    "description": "洞察之力（宁息商店）"
+  },
+  {
+    "itemName": "imitate_insight",
+    "imageName": "ms_skill105.png",
+    "roiFront": "835,190,66,52",
+    "roiBack": "794,174,358,268",
+    "method": "Multi-scale template matching",
+    "threshold": 0.82,
+    "description": "洞察之力（神秘仿造）"
+  },
+  {
     "itemName": "skill_rampage",
     "imageName": "ms_skill_rampage.png",
     "roiFront": "185,190,66,52",
