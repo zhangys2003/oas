@@ -1,8 +1,8 @@
 [
   {
     "itemName": "store_insight",
-    "imageName": "ms_skill105.png",
-    "roiFront": "870,117,66,52",
+    "imageName": "ms_store_insight.png",
+    "roiFront": "866,124,72,87",
     "roiBack": "682,100,455,571",
     "method": "Multi-scale template matching",
     "threshold": 0.82,

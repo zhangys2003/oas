@@ -6,6 +6,7 @@ import numpy as np
 
 from module.atom.image import RuleImage
 from module.base.timer import Timer
+from module.exception import GameTooManyClickError
 from module.logger import logger
 from tasks.Component.GeneralBattle.general_battle import BattleAction
 from tasks.SixRealms.moon_sea import page as pages
@@ -38,7 +39,7 @@ class CustomMoonSea(MoonSea):
     def skill_targets(self):
         return (
             SkillTarget('柔风', 5, self.I_SKILL101, self.I_STORE_SKILL_101, self.I_MISTERY_IMITATE_SKILL_101),
-            SkillTarget('洞察之力', 1, self.I_SKILL105, self.I_STORE_INSIGHT, self.I_IMITATE_INSIGHT),
+            SkillTarget('洞察之力', 2, self.I_SKILL105, self.I_STORE_INSIGHT, self.I_IMITATE_INSIGHT),
             SkillTarget('六道·暴虐', 4, self.I_SKILL_RAMPAGE, self.I_STORE_RAMPAGE, self.I_IMITATE_RAMPAGE),
             SkillTarget('妖力化身', 2, self.I_SKILL_AVATAR, self.I_STORE_AVATAR, self.I_IMITATE_AVATAR),
         )
@@ -289,8 +290,16 @@ class CustomMoonSea(MoonSea):
             if scroll_pending:
                 swipe = (self.S_MS_STORE_SCROLL_UP if scroll_direction == 'down'
                          else self.S_MS_STORE_SCROLL_DOWN)
+                if scroll_count == 0:
+                    # Each scan pass is bounded to two swipes; don't let intentional
+                    # repeated inventory scans trip the global alternating-click guard.
+                    self.device.click_record_clear()
                 # BaseTask.swipe performs the gesture but returns None on success.
-                self.swipe(swipe)
+                try:
+                    self.swipe(swipe)
+                except GameTooManyClickError:
+                    logger.warning('Store scroll was stopped by click protection; leaving store')
+                    break
                 scroll_count += 1
                 scroll_pending = False
                 logger.info(f'Scroll store {scroll_direction} ({scroll_count}/2)')
