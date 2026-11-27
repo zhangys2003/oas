@@ -24,6 +24,7 @@ DATA_DIR = Path(__file__).resolve().parents[2] / 'assets' / 'DraftDuel'
 CATALOG_PATH = DATA_DIR / 'catalog.json'
 ENCYCLOPEDIA_PATH = DATA_DIR / 'encyclopedia.json'
 STRENGTH_PATH = DATA_DIR / 'strength_scores.json'
+GEN3_RULES_PATH = DATA_DIR / 'gen3_rules.json'
 TIER_POINTS = {'特等': 40, '上等': 30, '中等': 20, '下等': 10}
 ENCYCLOPEDIA_POINTS = {'SS': 12, 'S': 8, 'A': 4, 'B': 0,
                        'C': -4, 'D': -8, 'E': -12}
@@ -277,6 +278,22 @@ def load_strength_scores(path: Path = STRENGTH_PATH) -> tuple[dict, tuple]:
 STRENGTH_SCORES, COMBINATION_RECOMMENDATIONS = load_strength_scores()
 
 
+def normalize_strategy_profile(profile='oas') -> str:
+    value = getattr(profile, 'value', profile)
+    return str(value or 'oas').lower()
+
+
+def load_gen3_rules(path: Path = GEN3_RULES_PATH) -> dict:
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+
+
+GEN3_RULES = load_gen3_rules()
+
+
+def gen3_group(name: str, group: str) -> bool:
+    return name in GEN3_RULES.get('hero_groups', {}).get(group, ())
+
+
 def load_encyclopedia(path: Path = ENCYCLOPEDIA_PATH) -> tuple[dict, dict, dict]:
     if not path.exists():
         return {}, {}, {}
@@ -362,7 +379,7 @@ def normalize_name(name: str, catalog: Mapping[str, Entry] = CATALOG) -> str | N
     return longest[0] if len(longest) == 1 else None
 
 
-def role_tags(entry: Entry, *, defense: int | None = None) -> set[str]:
+def role_tags(entry: Entry, *, defense: int | None = None, profile='oas') -> set[str]:
     if entry.name in USER_ROLES:
         return set(USER_ROLES[entry.name])
     if entry.name == '云外镜':
@@ -399,12 +416,19 @@ def role_tags(entry: Entry, *, defense: int | None = None) -> set[str]:
         tags.add('tempo')
     elif extra == '综合':
         tags.add('support')
+    if normalize_strategy_profile(profile) == 'share_gen3':
+        if gen3_group(entry.name, 'fire_providers'):
+            tags.add('fire')
+        if gen3_group(entry.name, 'tempo'):
+            tags.add('tempo')
+        if gen3_group(entry.name, 'protection'):
+            tags.add('shield')
     return tags
 
 
-def is_fire_supplier(name: str, catalog: Mapping[str, Entry] = CATALOG) -> bool:
+def is_fire_supplier(name: str, catalog: Mapping[str, Entry] = CATALOG, *, profile='oas') -> bool:
     entry = catalog.get(name)
-    return entry is not None and 'fire' in role_tags(entry)
+    return entry is not None and 'fire' in role_tags(entry, profile=profile)
 
 
 def encyclopedia_points(name: str, *, team: Iterable[str] = (),
@@ -481,8 +505,12 @@ def tier_points(entry: Entry, team: Iterable[str] = (), *, speed: int | None = N
 
 
 def strength_points(entry: Entry, team: Iterable[str] = (), *, speed: int | None = None,
-                    defense: int | None = None) -> float:
+                    defense: int | None = None, profile='oas') -> float:
     """新表独立强度分；用户指定评级及条件形态保持优先。"""
+    if normalize_strategy_profile(profile) == 'share_gen3':
+        score = GEN3_RULES.get('tier_strength', {}).get(entry.name)
+        if isinstance(score, (int, float)):
+            return min(45.0, max(0.0, float(score) * 50.0))
     old = tier_points(entry, team, speed=speed, defense=defense)
     if entry.name in USER_TIERS or entry.name in USER_RATINGS or entry.name in (
             '云外镜', '茨木童子'):
@@ -641,38 +669,44 @@ def rank_picks(offers: Iterable[str], team: Iterable[str] = (), *,
                mate: Iterable[str] = (), team_size: int = 5,
                speeds: Mapping[str, int] | None = None,
                defenses: Mapping[str, int] | None = None,
-               catalog: Mapping[str, Entry] = CATALOG) -> tuple[Pick, ...]:
+               catalog: Mapping[str, Entry] = CATALOG, profile='oas') -> tuple[Pick, ...]:
     """返回全部可识别候选的矩阵分项及预期上场阵容，按总分降序。"""
     from tasks.DraftDuel.matrix import rank_picks as matrix_rank_picks
     return matrix_rank_picks(offers, team, mate=mate, team_size=team_size,
-                             speeds=speeds, defenses=defenses, catalog=catalog)
+                             speeds=speeds, defenses=defenses, catalog=catalog,
+                             profile=profile)
 
 
 def choose_pick(offers: Iterable[str], team: Iterable[str] = (), *,
                 mate: Iterable[str] = (), team_size: int = 5,
                 speeds: Mapping[str, int] | None = None,
                 defenses: Mapping[str, int] | None = None,
-                catalog: Mapping[str, Entry] = CATALOG) -> Pick:
+                catalog: Mapping[str, Entry] = CATALOG, profile='oas') -> Pick:
     """选进五张备选池：比较最终上场价值、备选价值及轮次倾向。"""
     return rank_picks(offers, team, mate=mate, team_size=team_size,
-                      speeds=speeds, defenses=defenses, catalog=catalog)[0]
+                      speeds=speeds, defenses=defenses, catalog=catalog,
+                      profile=profile)[0]
 
 
 def plan_lineup(available: Iterable[str], *, team_size: int = 5,
                 locked: Iterable[str] = (), speeds: Mapping[str, int] | None = None,
                 defenses: Mapping[str, int] | None = None,
                 max_fire: int | None = None,
-                catalog: Mapping[str, Entry] = CATALOG) -> tuple[str, ...]:
+                catalog: Mapping[str, Entry] = CATALOG, profile='oas') -> tuple[str, ...]:
     """给定完整候选池时搜索高分阵容；locked 中的成员必须保留。"""
     required = tuple(locked)
     if not 1 <= team_size <= 8 or len(required) > team_size:
         raise ValueError('队伍人数配置无效')
     if len(required) != len(set(required)) or any(name not in catalog for name in required):
         raise ValueError('已选阵容含重复或未知式神')
-    if len(SUMMON_SLOT_USERS.intersection(required)) > 1:
+    summon_users = SUMMON_SLOT_USERS
+    if normalize_strategy_profile(profile) == 'share_gen3':
+        summon_users = frozenset(GEN3_RULES.get('hero_groups', {}).get(
+            'summon_slot_users', summon_users))
+    if len(summon_users.intersection(required)) > 1:
         raise ValueError('已选阵容占用多个我方召唤位')
     if max_fire is not None and (max_fire < 0 or
-            sum(is_fire_supplier(name, catalog) for name in required) > max_fire):
+            sum(is_fire_supplier(name, catalog, profile=profile) for name in required) > max_fire):
         raise ValueError('已上阵打火式神数量超过限制')
     candidates = sorted({name for raw in available
                          if (name := normalize_name(raw, catalog)) and name not in required})
@@ -680,7 +714,7 @@ def plan_lineup(available: Iterable[str], *, team_size: int = 5,
         raise ValueError('可识别候选不足以组成队伍')
     # 保留多种中途组合，让火机、盾和输出的搭配可以在后几手形成。
     from tasks.DraftDuel.matrix import ScoringMatrix
-    matrix = ScoringMatrix((*required, *candidates), catalog, speeds, defenses)
+    matrix = ScoringMatrix((*required, *candidates), catalog, speeds, defenses, profile=profile)
     field_table = duel_stats._tally('fielded') if duel_stats is not None else None
     states = [required]
     for _ in range(team_size - len(required)):
@@ -689,10 +723,10 @@ def plan_lineup(available: Iterable[str], *, team_size: int = 5,
             for name in candidates:
                 if name not in state:
                     lineup = (*state, name)
-                    if len(SUMMON_SLOT_USERS.intersection(lineup)) > 1:
+                    if len(summon_users.intersection(lineup)) > 1:
                         continue
                     if max_fire is not None and sum(
-                            is_fire_supplier(item, catalog) for item in lineup) > max_fire:
+                            is_fire_supplier(item, catalog, profile=profile) for item in lineup) > max_fire:
                         continue
                     key = tuple(sorted(lineup))
                     next_states[key] = lineup
@@ -709,7 +743,7 @@ def plan_lineup(available: Iterable[str], *, team_size: int = 5,
 
 def plan_duel_lineup(own: Iterable[str], mate: Iterable[str], *, locked: Iterable[str] = (),
                      team_size: int = 3,
-                     catalog: Mapping[str, Entry] = CATALOG) -> tuple[tuple[str, ...], tuple[str, ...]]:
+                     catalog: Mapping[str, Entry] = CATALOG, profile='oas') -> tuple[tuple[str, ...], tuple[str, ...]]:
     """穷举双方三加三，按统一矩阵总分选择；公式缺口为软评分。"""
     from tasks.DraftDuel.matrix import best_plan
     own_pool = {name for raw in own if (name := normalize_name(raw, catalog))}
@@ -718,5 +752,6 @@ def plan_duel_lineup(own: Iterable[str], mate: Iterable[str], *, locked: Iterabl
         raise ValueError('协同对弈任一账号备选不足或人数无效')
     field_table = duel_stats._tally('fielded') if duel_stats is not None else None
     plan = best_plan(own_pool, mate_pool, own_size=team_size, mate_size=team_size,
-                     locked=locked, catalog=catalog, field_table=field_table)
+                     locked=locked, catalog=catalog, field_table=field_table,
+                     profile=profile)
     return plan.own, plan.mate

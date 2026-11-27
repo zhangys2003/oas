@@ -13,6 +13,11 @@ class UserStatus(str, Enum):
     MEMBER = 'member'
 
 
+class StrategyProfile(str, Enum):
+    OAS = 'oas'
+    SHARE_GEN3 = 'share_gen3'
+
+
 class DraftDuelConfig(ConfigBase):
     # 队长负责邀请、扣费；队员只等邀请
     user_status: UserStatus = Field(
@@ -23,6 +28,11 @@ class DraftDuelConfig(ConfigBase):
         title='选择队友推荐式神',
         default=False,
         description='draft_duel_use_teammate_recommendation_help',
+    )
+    strategy_profile: StrategyProfile = Field(
+        title='选卡与上阵策略',
+        default=StrategyProfile.OAS,
+        description='draft_duel_strategy_profile_help',
     )
     use_trained_model: bool = Field(
         title='使用训练模型',

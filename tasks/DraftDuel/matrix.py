@@ -75,24 +75,39 @@ class Plan:
     score: Score
 
 
-def legal_lineup(names: Iterable[str]) -> bool:
+def legal_lineup(names: Iterable[str], *, profile='oas') -> bool:
     names = tuple(names)
-    return (len(names) == len(set(names))
-            and len(data.SUMMON_SLOT_USERS.intersection(names)) <= 1)
+    summon_users = data.SUMMON_SLOT_USERS
+    if data.normalize_strategy_profile(profile) == 'share_gen3':
+        summon_users = frozenset(data.GEN3_RULES.get('hero_groups', {}).get(
+            'summon_slot_users', summon_users))
+    return len(names) == len(set(names)) and len(summon_users.intersection(names)) <= 1
 
 
 class ScoringMatrix:
     """一次决策内复用能力行和对称的稀疏双卡矩阵。"""
 
-    def __init__(self, names: Iterable[str], catalog=None, speeds=None, defenses=None):
+    def __init__(self, names: Iterable[str], catalog=None, speeds=None, defenses=None,
+                 profile='oas'):
         self.catalog = data.CATALOG if catalog is None else catalog
         self.speeds, self.defenses = speeds or {}, defenses or {}
+        self.profile = data.normalize_strategy_profile(profile)
+        self.gen3 = self.profile == 'share_gen3'
         self.abilities = {}
         for name in sorted(set(names)):
             if name not in self.catalog:
                 raise ValueError(f'未知式神: {name}')
             entry = self.catalog[name]
-            tags = frozenset(data.role_tags(entry, defense=self.defenses.get(name)))
+            tags = set(data.role_tags(entry, defense=self.defenses.get(name), profile=profile))
+            if self.gen3:
+                groups = data.GEN3_RULES.get('hero_groups', {})
+                if name in groups.get('fire_providers', ()):
+                    tags.add('fire')
+                if name in groups.get('tempo', ()):
+                    tags.add('tempo')
+                if name in groups.get('protection', ()):
+                    tags.add('shield')
+            tags = frozenset(tags)
             fire = (WEIGHTS['secondary_fire'] if name in data.SECONDARY_FIRE
                     else 1.0) if 'fire' in tags else 0.0
             self.abilities[name] = Ability(
@@ -110,6 +125,12 @@ class ScoringMatrix:
             members = frozenset(members)
             if members <= self.abilities.keys():
                 rules[members] = float(points)
+        if self.gen3:
+            for field in ('positive_pairs', 'negative_pairs'):
+                for members, points in data.GEN3_RULES.get(field, ()):
+                    members = frozenset(members)
+                    if members <= self.abilities.keys():
+                        rules[members] = float(points)
         self.pairs = {members: points for members, points in rules.items() if len(members) == 2}
         self.combos = {members: points for members, points in rules.items() if len(members) > 2}
 
@@ -126,6 +147,8 @@ class ScoringMatrix:
         members = set(team)
         progress = min(1.0, len(team) / expected_size)
         fire_target = 2 if expected_size >= 4 else 1
+        if self.gen3:
+            fire_target = min(2, max(1, round(expected_size / 3)))
         damage_target = 2
         fire = sum(row.fire_units > 0 for row in rows)
         damage = sum(row.damage for row in rows)
@@ -141,7 +164,8 @@ class ScoringMatrix:
                     cover_flex += 1
 
         strength = sum(data.strength_points(self.catalog[name], team,
-                       speed=self.speeds.get(name), defense=self.defenses.get(name))
+                       speed=self.speeds.get(name), defense=self.defenses.get(name),
+                       profile=self.profile)
                        for name in team)
         evidence = WEIGHTS['encyclopedia'] * sum(data.encyclopedia_points(
             name, team=team, defense=self.defenses.get(name)) for name in team)
@@ -172,7 +196,19 @@ class ScoringMatrix:
         redundancy += WEIGHTS['extra_damage'] * max(0, damage - damage_target)
         redundancy += WEIGHTS['extra_protect'] * max(0, protect - 1)
         redundancy += WEIGHTS['extra_healer'] * max(0, sum(row.heal_only for row in rows) - 1)
-        redundancy += 20 * max(0, len(data.SUMMON_SLOT_USERS & members) - 1)
+        summon_users = data.SUMMON_SLOT_USERS
+        if self.gen3:
+            summon_users = frozenset(data.GEN3_RULES.get('hero_groups', {}).get(
+                'summon_slot_users', summon_users))
+        redundancy += 20 * max(0, len(summon_users & members) - 1)
+        if self.gen3:
+            pure_fire = set(data.GEN3_RULES.get('hero_groups', {}).get('pure_fire', ()))
+            redundancy += 18 * max(0, len(pure_fire & members) - 1)
+            realms = set(data.GEN3_RULES.get('hero_groups', {}).get('realm_conflict', ()))
+            redundancy += 14 * max(0, len(realms & members) - 1)
+            fire_realms = set(data.GEN3_RULES.get('hero_groups', {}).get('fire_realm_clash', ()))
+            if len(fire_realms & members) > 1:
+                redundancy += 12 * (len(fire_realms & members) - 1)
         if {'椒图', '莹草'} <= members:
             redundancy += WEIGHTS['grass_protect'] * max(0, protect - 2)
         redundancy += WEIGHTS['weak_damage'] * sum(
@@ -207,9 +243,10 @@ class ScoringMatrix:
 
 
 def score_team(names, catalog=None, speeds=None, defenses=None, *, expected_size=6,
-               include_stats=False) -> Score:
+               include_stats=False, profile='oas') -> Score:
     names = tuple(names)
-    score = ScoringMatrix(names, catalog, speeds, defenses).score(names, expected_size=expected_size)
+    score = ScoringMatrix(names, catalog, speeds, defenses, profile=profile).score(
+        names, expected_size=expected_size)
     if include_stats and data.duel_stats is not None:
         table = data.duel_stats._tally('fielded')
         bonus = sum(data.duel_stats.field_bonus(n, table) for n in sorted(names))
@@ -219,7 +256,7 @@ def score_team(names, catalog=None, speeds=None, defenses=None, *, expected_size
 
 def best_plan(own, mate=(), *, own_size=3, mate_size=3, locked=(),
               catalog=None, speeds=None, defenses=None, max_fire=None,
-              matrix=None, field_table=None, expected_size=None) -> Plan:
+              matrix=None, field_table=None, expected_size=None, profile='oas') -> Plan:
     """穷举合法组合；相同快照下，交换双方输入会得到互换的规划结果。"""
     catalog = data.CATALOG if catalog is None else catalog
     own, mate = tuple(sorted(set(own))), tuple(sorted(set(mate)))
@@ -228,7 +265,7 @@ def best_plan(own, mate=(), *, own_size=3, mate_size=3, locked=(),
             or len(required) != len(set(required)) or len(required) > own_size
             or not set(required) <= set(own)):
         raise ValueError('上阵人数或已锁定式神无效')
-    matrix = matrix or ScoringMatrix((*own, *mate), catalog, speeds, defenses)
+    matrix = matrix or ScoringMatrix((*own, *mate), catalog, speeds, defenses, profile=profile)
     best, best_rank = None, None
     expected = expected_size if expected_size is not None else (6 if mate else 3)
     for own_pick in combinations(own, own_size):
@@ -236,7 +273,7 @@ def best_plan(own, mate=(), *, own_size=3, mate_size=3, locked=(),
             continue
         for mate_pick in combinations(mate, mate_size if mate else 0):
             team = own_pick + mate_pick
-            if not legal_lineup(team):
+            if not legal_lineup(team, profile=matrix.profile):
                 continue
             if max_fire is not None and sum(matrix.abilities[n].fire_units > 0
                                             for n in own_pick) > max_fire:
@@ -255,12 +292,12 @@ def best_plan(own, mate=(), *, own_size=3, mate_size=3, locked=(),
     return best
 
 
-def joint_draft_choices(offers, team, mate_offers, mate, *, catalog=None):
+def joint_draft_choices(offers, team, mate_offers, mate, *, catalog=None, profile='oas'):
     """同轮双方候选联合比较；只返回预期选择，不将其写成已选卡。"""
     catalog = data.CATALOG if catalog is None else catalog
-    own_rank = {p.name: p for p in rank_picks(offers, team, mate=mate, catalog=catalog)}
-    peer_rank = {p.name: p for p in rank_picks(mate_offers, mate, mate=team, catalog=catalog)}
-    matrix = ScoringMatrix((*team, *mate, *own_rank, *peer_rank), catalog)
+    own_rank = {p.name: p for p in rank_picks(offers, team, mate=mate, catalog=catalog, profile=profile)}
+    peer_rank = {p.name: p for p in rank_picks(mate_offers, mate, mate=team, catalog=catalog, profile=profile)}
+    matrix = ScoringMatrix((*team, *mate, *own_rank, *peer_rank), catalog, profile=profile)
     best = None
     captain_order = (tuple(sorted(team)), tuple(sorted(own_rank))) <= (tuple(sorted(mate)), tuple(sorted(peer_rank)))
     for own in sorted(own_rank):
@@ -277,7 +314,8 @@ def joint_draft_choices(offers, team, mate_offers, mate, *, catalog=None):
                         continue
                     try:
                         plans.append(best_plan(*pools, own_size=own_size, mate_size=peer_size,
-                                               catalog=catalog, matrix=matrix, expected_size=6))
+                                               catalog=catalog, matrix=matrix, expected_size=6,
+                                               profile=profile))
                     except ValueError:
                         continue
                 if plans:
@@ -285,7 +323,8 @@ def joint_draft_choices(offers, team, mate_offers, mate, *, catalog=None):
             if not plans:
                 continue
             plan = max(plans, key=lambda p: p.score.total)
-            reserve = WEIGHTS['reserve'] * sum(max(0, data.strength_points(catalog[n]))
+            reserve = WEIGHTS['reserve'] * sum(max(0, data.strength_points(
+                       catalog[n], profile=profile))
                        for n in sorted(set(pools[0] + pools[1]) - set(plan.own + plan.mate)))
             tendency = sum(value for row in (own_rank[own], peer_rank[peer])
                            for label, value in row.score_parts if label == '选卡倾向')
@@ -299,7 +338,7 @@ def joint_draft_choices(offers, team, mate_offers, mate, *, catalog=None):
 
 
 def rank_picks(offers, team=(), *, mate=(), team_size=5, speeds=None,
-               defenses=None, catalog=None) -> tuple[data.Pick, ...]:
+               defenses=None, catalog=None, profile='oas') -> tuple[data.Pick, ...]:
     catalog = data.CATALOG if catalog is None else catalog
     current = tuple(team)
     if not 1 <= team_size <= 8 or len(current) >= team_size:
@@ -311,7 +350,8 @@ def rank_picks(offers, team=(), *, mate=(), team_size=5, speeds=None,
                          if (name := data.normalize_name(raw, catalog)) and name not in current})
     if not candidates:
         raise ValueError('没有可识别且未入队的候选式神')
-    matrix = ScoringMatrix((*current, *mate, *candidates), catalog, speeds, defenses)
+    matrix = ScoringMatrix((*current, *mate, *candidates), catalog, speeds, defenses,
+                           profile=profile)
 
     def pool_plan(pool):
         # 备选可以有重名/召唤位冲突。先争取最多可用位置，冲突卡留在备选，
@@ -325,7 +365,8 @@ def rank_picks(offers, team=(), *, mate=(), team_size=5, speeds=None,
                     continue
                 try:
                     plans.append(best_plan(pool, mate, own_size=own_count,
-                                 mate_size=mate_count, catalog=catalog, matrix=matrix))
+                                 mate_size=mate_count, catalog=catalog, matrix=matrix,
+                                 profile=profile))
                 except ValueError:
                     continue
             if plans:
@@ -336,7 +377,8 @@ def rank_picks(offers, team=(), *, mate=(), team_size=5, speeds=None,
     pick_table = data.duel_stats._tally('ours') if data.duel_stats is not None else None
 
     def reserve_value(pool, plan):
-        return WEIGHTS['reserve'] * sum(max(0.0, data.strength_points(catalog[n])
+        return WEIGHTS['reserve'] * sum(max(0.0, data.strength_points(
+               catalog[n], profile=profile)
                + WEIGHTS['encyclopedia'] * data.encyclopedia_points(n))
                for n in sorted(set(pool) - set(plan.own)))
 

@@ -299,6 +299,8 @@ class DraftDuelDeploymentMixin:
             mate = getattr(self, '_battle_mate_names', None)
             mate_plan = ()
             plan = None
+            profile = getattr(self.config.draft_duel.draft_duel_config,
+                              'strategy_profile', 'oas')
             if getattr(self.config.draft_duel.draft_duel_config, 'use_trained_model', False) and mate:
                 role = 'captain' if self.config.draft_duel.draft_duel_config.user_status.value == 'leader' else 'member'
                 own_arg, mate_arg = (names, mate) if role == 'captain' else (mate, names)
@@ -315,16 +317,17 @@ class DraftDuelDeploymentMixin:
                     if mate:
                         try:
                             plan, _mate_plan = plan_duel_lineup(
-                                names, mate, locked=[], team_size=min(3, len(names)))
+                                names, mate, locked=[], team_size=min(3, len(names)),
+                                profile=profile)
                             logger.info(f'DraftDuel: joint plan own={plan} mate={_mate_plan}')
                             mate_plan = _mate_plan
                         except Exception as e:
                             logger.warning(f'DraftDuel: joint plan failed, fallback: {e}')
                             plan = plan_lineup(names, team_size=min(3, len(names)),
-                                               locked=[], max_fire=1)
+                                               locked=[], max_fire=1, profile=profile)
                     else:
                         plan = plan_lineup(names, team_size=min(3, len(names)), locked=[],
-                                           max_fire=1)
+                                           max_fire=1, profile=profile)
                 except Exception as e:
                     logger.warning(f'DraftDuel: field plan failed: {e}')
                     return False
@@ -332,7 +335,7 @@ class DraftDuelDeploymentMixin:
             if getattr(self, '_match_record', None):
                 self._match_record.record_battle_plan(plan, mate_plan)
             breakdown = score_team((*plan, *mate_plan), expected_size=6 if mate_plan else 3,
-                                   include_stats=True)
+                                   include_stats=True, profile=profile)
             logger.info(
                 f'DraftDuel: matrix field total={breakdown.total:.1f} '
                 f'{breakdown.summary()} details={breakdown.details}'
