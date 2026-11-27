@@ -47,6 +47,7 @@ class CustomMoonSea(MoonSea):
     def before_run(self):
         super().before_run()
         self.extra_skill_levels = {}
+        self.final_turn_shop_requested = False
         self.pending_refresh = None
         self.reward_refresh_used = False
         self.reward_origin = None
@@ -116,15 +117,20 @@ class CustomMoonSea(MoonSea):
     def _filter_island(self, appeared_islands):
         remain_turns = self.get_remain_turns(self.O_REMAIN_TURNS)
         appeared_shop = self.appear(self.I_MS_LAND_SHOP)
-        if remain_turns <= 1 and appeared_shop:
+        if appeared_shop and (remain_turns <= 1 or self.final_turn_shop_requested):
+            self.final_turn_shop_requested = False
             logger.info('Final turn: prioritize Ningxi shop')
             return [self.I_MS_LAND_SHOP] + [
                 land for land in appeared_islands if land != self.I_MS_LAND_SHOP
             ]
+        if self.final_turn_shop_requested:
+            logger.info('Waiting for summoned Ningxi shop to appear')
+            return []
         # 最后一个回合前仍缺技能且未出现商店时，至少有 500 金币才主动开启商店。
         if remain_turns <= 1 and not appeared_shop and self.coin_num >= 500 and self.needs_shop():
-            if self.open_shop(self.I_M_STORE_ACTIVITY, pages.page_ms_shop_land):
-                return []
+            self.final_turn_shop_requested = True
+            self.open_shop(self.I_M_STORE_ACTIVITY, pages.page_ms_shop_land)
+            return []
         # 商店已出现但金币不足且还有其他岛屿时，先跳过商店攒钱。
         if appeared_shop and len(appeared_islands) >= 2 and self.coin_num < 300 and remain_turns > 1:
             logger.info('Money is not enough, choose other land')
@@ -282,6 +288,7 @@ class CustomMoonSea(MoonSea):
         self._start_reward_action(self.I_SELECT_3)
 
     def run_on_ms_store(self):
+        self.final_turn_shop_requested = False
         logger.hr('shop land')
         timeout = Timer(90).start()
         purchased_skills = set()
