@@ -116,6 +116,11 @@ class CustomMoonSea(MoonSea):
     def _filter_island(self, appeared_islands):
         remain_turns = self.get_remain_turns(self.O_REMAIN_TURNS)
         appeared_shop = self.appear(self.I_MS_LAND_SHOP)
+        if remain_turns <= 1 and appeared_shop:
+            logger.info('Final turn: prioritize Ningxi shop')
+            return [self.I_MS_LAND_SHOP] + [
+                land for land in appeared_islands if land != self.I_MS_LAND_SHOP
+            ]
         # 最后一个回合前仍缺技能且未出现商店时，至少有 500 金币才主动开启商店。
         if remain_turns <= 1 and not appeared_shop and self.coin_num >= 500 and self.needs_shop():
             if self.open_shop(self.I_M_STORE_ACTIVITY, pages.page_ms_shop_land):
