@@ -59,8 +59,19 @@ class MatrixScoringTests(unittest.TestCase):
     def test_gen3_positive_and_negative_pairs_are_applied(self):
         positive = ScoringMatrix(['福悦座敷童子', '云间不见岳'], profile='share_gen3')
         negative = ScoringMatrix(['流光追月神', '鲸汐千姬'], profile='share_gen3')
-        self.assertEqual(dict(positive.score(positive.abilities).parts)['搭配'], 14)
-        self.assertEqual(dict(negative.score(negative.abilities).parts)['搭配'], -12)
+        self.assertAlmostEqual(dict(positive.score(positive.abilities).parts)['搭配'], 14.56)
+        self.assertAlmostEqual(dict(negative.score(negative.abilities).parts)['搭配'], -11.04)
+
+    def test_gen3_hard_conflicts_are_blocked_only_in_share_profile(self):
+        conflicts = [
+            ['辉夜姬', '因幡辉夜姬'],
+            ['辉夜姬', '鲸汐千姬'],
+            ['因幡辉夜姬', '鲸汐千姬'],
+            ['辉夜姬', '祸津神'],
+        ]
+        for names in conflicts:
+            self.assertTrue(legal_lineup(names))
+            self.assertFalse(legal_lineup(names, profile='share_gen3'))
 
     def test_flame_requires_either_enabler_and_does_not_mean_fire_supply(self):
         self.assertFalse(s.flame_partners(['凤凰火', '清姬']))

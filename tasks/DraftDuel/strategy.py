@@ -291,7 +291,10 @@ GEN3_RULES = load_gen3_rules()
 
 
 def gen3_group(name: str, group: str) -> bool:
-    return name in GEN3_RULES.get('hero_groups', {}).get(group, ())
+    target = normalize_name(name) or name
+    members = (normalize_name(member) or member for member in
+               GEN3_RULES.get('hero_groups', {}).get(group, ()))
+    return target in members
 
 
 def load_encyclopedia(path: Path = ENCYCLOPEDIA_PATH) -> tuple[dict, dict, dict]:
@@ -428,6 +431,9 @@ def role_tags(entry: Entry, *, defense: int | None = None, profile='oas') -> set
 
 def is_fire_supplier(name: str, catalog: Mapping[str, Entry] = CATALOG, *, profile='oas') -> bool:
     entry = catalog.get(name)
+    if (entry is not None and normalize_strategy_profile(profile) == 'share_gen3'
+            and gen3_group(name, 'fire_providers')):
+        return True
     return entry is not None and 'fire' in role_tags(entry, profile=profile)
 
 
@@ -510,7 +516,11 @@ def strength_points(entry: Entry, team: Iterable[str] = (), *, speed: int | None
     if normalize_strategy_profile(profile) == 'share_gen3':
         score = GEN3_RULES.get('tier_strength', {}).get(entry.name)
         if isinstance(score, (int, float)):
-            return min(45.0, max(0.0, float(score) * 50.0))
+            scale = GEN3_RULES.get('score_scale', {})
+            low = float(scale.get('min', -1.0))
+            high = float(scale.get('max', 1.0))
+            if high > low:
+                return min(45.0, max(0.0, (float(score) - low) / (high - low) * 45.0))
     old = tier_points(entry, team, speed=speed, defense=defense)
     if entry.name in USER_TIERS or entry.name in USER_RATINGS or entry.name in (
             '云外镜', '茨木童子'):
@@ -701,8 +711,9 @@ def plan_lineup(available: Iterable[str], *, team_size: int = 5,
         raise ValueError('已选阵容含重复或未知式神')
     summon_users = SUMMON_SLOT_USERS
     if normalize_strategy_profile(profile) == 'share_gen3':
-        summon_users = frozenset(GEN3_RULES.get('hero_groups', {}).get(
-            'summon_slot_users', summon_users))
+        summon_users = frozenset(normalize_name(name, catalog) or name for name in
+                                 GEN3_RULES.get('hero_groups', {}).get(
+                                     'summon_slot_users', summon_users))
     if len(summon_users.intersection(required)) > 1:
         raise ValueError('已选阵容占用多个我方召唤位')
     if max_fire is not None and (max_fire < 0 or
@@ -713,8 +724,10 @@ def plan_lineup(available: Iterable[str], *, team_size: int = 5,
     if len(candidates) + len(required) < team_size:
         raise ValueError('可识别候选不足以组成队伍')
     # 保留多种中途组合，让火机、盾和输出的搭配可以在后几手形成。
-    from tasks.DraftDuel.matrix import ScoringMatrix
+    from tasks.DraftDuel.matrix import ScoringMatrix, legal_lineup
     matrix = ScoringMatrix((*required, *candidates), catalog, speeds, defenses, profile=profile)
+    if not legal_lineup(required, profile=profile):
+        raise ValueError('已选阵容包含互斥式神')
     field_table = duel_stats._tally('fielded') if duel_stats is not None else None
     states = [required]
     for _ in range(team_size - len(required)):
@@ -723,7 +736,7 @@ def plan_lineup(available: Iterable[str], *, team_size: int = 5,
             for name in candidates:
                 if name not in state:
                     lineup = (*state, name)
-                    if len(summon_users.intersection(lineup)) > 1:
+                    if not legal_lineup(lineup, profile=profile):
                         continue
                     if max_fire is not None and sum(
                             is_fire_supplier(item, catalog, profile=profile) for item in lineup) > max_fire:
