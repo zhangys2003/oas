@@ -153,6 +153,10 @@ velocity: {self._v}"""
         buff_states = vector[4:] if len(vector) > 4 else []  # get buff status：vector[4:] = buff_0 ~ buff_3，对应 HyaBuff
         has_prob_up = any(b == HyaBuff.BUFF_STATE6 for b in buff_states) # 是否存在“概率UP”buff（HyaBuff.BUFF_STATE6）
 
+        # no throwing when ssr/sp with no enhanced probability
+        if is_rare_ssr_sp and not has_prob_up:
+            result = -999.0 # stop throwing nonsense
+
         # punishment:
         #   only throw ssr/sp with enhanced probability or buff when freezed
         if freeze:
