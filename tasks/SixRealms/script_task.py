@@ -13,7 +13,6 @@ from tasks.Component.SwitchSoul.switch_soul import SwitchSoul
 from tasks.GameUi.page import page_main, page_shikigami_records
 from module.logger import logger
 from tasks.SixRealms.moon_sea.moon_sea import MoonSea
-from tasks.SixRealms.moon_sea.custom_moon_sea import CustomMoonSea
 from tasks.SixRealms.peacock_kingdom.peacock_kingdom import PeacockKingdom
 
 
@@ -23,10 +22,6 @@ class ScriptTask(GameUi, SwitchSoul):
     @cached_property
     def moon_sea(self) -> MoonSea:
         return MoonSea(self.config, self.device)
-
-    @cached_property
-    def custom_moon_sea(self) -> CustomMoonSea:
-        return CustomMoonSea(self.config, self.device)
 
     @cached_property
     def peacock_kingdom(self) -> PeacockKingdom:
@@ -46,9 +41,6 @@ class ScriptTask(GameUi, SwitchSoul):
                 case SixRealmsType.MOON_SEA:
                     self.switch_current_soul(_config.switch_soul_config)
                     self.moon_sea.run()
-                case SixRealmsType.MOON_SEA_CUSTOM:
-                    self.switch_current_soul(_config.switch_soul_config)
-                    self.custom_moon_sea.run()
                 case SixRealmsType.PEACOCK_KINGDOM:
                     self.switch_current_soul(_config.pk_switch_soul_conf)
                     self.peacock_kingdom.run()

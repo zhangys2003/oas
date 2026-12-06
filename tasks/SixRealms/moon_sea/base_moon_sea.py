@@ -8,7 +8,6 @@ from tasks.SixRealms.common import SixRealmsCommon
 class BaseMoonSea(GeneralBattle, SixRealmsCommon):
     coin_num = 0  # 钱币数量
     cnt_skill101 = 0  # 柔风等级
-    use_double_reward = True
 
     def before_run(self):
         self.coin_num = 0
@@ -65,7 +64,7 @@ class BaseMoonSea(GeneralBattle, SixRealmsCommon):
         context.reward_no_battle_ts = None
         if self.appear(self.I_BOSS_SHUTU):  # 极表示boss战赢了
             context.is_win = True
-        double_reward = (self.I_SR_DOUBLE_REWARD_USE if context.is_win and self.use_double_reward
+        double_reward = (self.I_SR_DOUBLE_REWARD_USE if context.is_win
                          else self.I_SR_DOUBLE_REWARD_CANCEL)
         if self.appear(double_reward):
             self.appear_then_click(double_reward, interval=1.5)

@@ -13,18 +13,6 @@ from typing import Callable
 class MoonSea(BaseMoonSea):
     """月之海"""
 
-    @property
-    def island_priority(self):
-        return [self.I_MS_LAND_SHOP, self.I_MS_LAND_MYSTERY, self.I_MS_LAND_CHAOS,
-                self.I_MS_LAND_STAR, self.I_MS_LAND_FIRE]
-
-    @property
-    def star_enemy(self):
-        return self.C_NPC_FIRE_LEFT
-
-    def needs_shop(self):
-        return self.cnt_skill101 < 5
-
     def _default_detect_categories(self) -> set[str]:
         categories = super()._default_detect_categories()
         categories.add("six_realms")
@@ -93,8 +81,7 @@ class MoonSea(BaseMoonSea):
         return False
 
     def run_on_ms_reward(self):
-        if self.appear(self.I_SR_DOUBLE_REWARD_CANCEL) and (
-                not self.use_double_reward or not self.appear(self.I_SR_DOUBLE_REWARD_USE)):
+        if self.appear(self.I_SR_DOUBLE_REWARD_CANCEL) and not self.appear(self.I_SR_DOUBLE_REWARD_USE):
             self.appear_then_click(self.I_SR_DOUBLE_REWARD_CANCEL, interval=1.5)
         else:
             self.click(pages.random_click(ltrb=(False, False, True, True)), interval=2.5)
@@ -103,7 +90,7 @@ class MoonSea(BaseMoonSea):
         remain_turns = self.get_remain_turns(self.O_REMAIN_TURNS)
         appeared_shop = self.appear(self.I_MS_LAND_SHOP)
         # 剩余回合数<=1&商店未出现&技能未满&金币足够打开商店和买柔风, 则开启商店
-        if remain_turns <= 1 and not appeared_shop and self.coin_num >= 600 and self.needs_shop():
+        if remain_turns <= 1 and not appeared_shop and self.coin_num >= 600 and self.cnt_skill101 < 5:
             if self.open_shop(self.I_M_STORE_ACTIVITY, pages.page_ms_shop_land):
                 return []
         # 出现商店&岛屿数量>2&金币不够买柔风&剩余回合数>1, 则不选择商店, 先攒金币
@@ -120,7 +107,9 @@ class MoonSea(BaseMoonSea):
                 self.run_general_battle(battle_key='boss', exit_matcher=pages.page_moon_sea)
                 raise TaskEnd
             return
-        self.choose_and_enter_island(self.island_priority)
+        islands = [self.I_MS_LAND_SHOP, self.I_MS_LAND_MYSTERY, self.I_MS_LAND_CHAOS,
+                   self.I_MS_LAND_STAR, self.I_MS_LAND_FIRE]
+        self.choose_and_enter_island(islands)
 
     def run_on_ms_challenge(self):
         """月之海挑战界面"""
@@ -194,7 +183,7 @@ class MoonSea(BaseMoonSea):
     def run_on_ms_star(self):
         """星之屿 红蛋/星之子"""
         logger.hr('star land')
-        self.ui_click(self.star_enemy, self.I_BATTLE_FIRE, interval=0.8)
+        self.ui_click(self.C_NPC_FIRE_LEFT, self.I_BATTLE_FIRE, interval=0.8)
         if self.enter_battle(self.I_BATTLE_FIRE):
             logger.info('Start star island battle')
             self.run_general_battle(battle_key="normal", exit_matcher=pages.page_ms_main)

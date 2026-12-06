@@ -12,12 +12,6 @@
     "description": "description"
   },
   {
-    "itemName": "star_boss",
-    "roiFront": "836,269,24,26",
-    "roiBack": "836,269,24,26",
-    "description": "星之屿右侧星之子"
-  },
-  {
     "itemName": "npc_fire_center",
     "roiFront": "668,211,110,171",
     "roiBack": "668,211,110,171",

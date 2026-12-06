@@ -14,7 +14,6 @@ from tasks.Component.SwitchSoul.switch_soul_config import SwitchSoulConfig
 
 class SixRealmsType(str, Enum):
     MOON_SEA = 'MoonSea'
-    MOON_SEA_CUSTOM = 'MoonSeaCustom'
     PEACOCK_KINGDOM = 'PeacockKingdom'
 
 
@@ -24,6 +23,13 @@ class SixRealmsGate(BaseModel):
     # 限制次数
     limit_count: int = Field(default=1, description='limit_count_help')
     six_realms_type: SixRealmsType = Field(default=SixRealmsType.MOON_SEA, description='six_realms_type_help')
+
+    @field_validator('six_realms_type', mode='before')
+    @classmethod
+    def migrate_moon_sea_type(cls, value: object) -> object:
+        if value == 'MoonSeaCustom':
+            return SixRealmsType.MOON_SEA
+        return value
 
     @property
     def limit_time_v(self) -> timedelta:
