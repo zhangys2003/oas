@@ -227,7 +227,6 @@ class DraftDuelSelectionMixin:
             team = [item for item in self._team if item in CATALOG]
             config = getattr(getattr(getattr(self, 'config', None), 'draft_duel', None),
                              'draft_duel_config', None)
-            profile = getattr(config, 'strategy_profile', 'oas')
             snapshot = self._draft_share_read_snapshot()
             mate = snapshot.get('names', [])
             if getattr(config, 'use_trained_model', False):
@@ -248,16 +247,14 @@ class DraftDuelSelectionMixin:
                     logger.info(f'DraftDuel: model selected {selected}, role={role}')
                     return names.index(selected)
                 logger.warning('DraftDuel: model unavailable, fallback to OAS strategy')
-            ranked = rank_picks(offers, team, mate=mate, team_size=self.TOTAL_PICKS,
-                                profile=profile)
+            ranked = rank_picks(offers, team, mate=mate, team_size=self.TOTAL_PICKS)
             decision = ranked[0]
             peer_offers = snapshot.get('offers', [])
             if (snapshot.get('round') == getattr(self, '_draft_round', None)
                     and peer_offers and len(snapshot.get('names', [])) == len(team)
                     and len(offers) == 3):
                 try:
-                    own, peer = joint_draft_choices(offers, team, peer_offers, mate,
-                                                    profile=profile)
+                    own, peer = joint_draft_choices(offers, team, peer_offers, mate)
                     decision = next(row for row in ranked if row.name == own)
                     logger.info(f'DraftDuel: joint draft own={own} mate_expected={peer} '
                                 f'mate_offers={peer_offers}; peer choice is not confirmed')

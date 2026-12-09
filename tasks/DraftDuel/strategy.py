@@ -24,7 +24,6 @@ DATA_DIR = Path(__file__).resolve().parents[2] / 'assets' / 'DraftDuel'
 CATALOG_PATH = DATA_DIR / 'catalog.json'
 ENCYCLOPEDIA_PATH = DATA_DIR / 'encyclopedia.json'
 STRENGTH_PATH = DATA_DIR / 'strength_scores.json'
-GEN3_RULES_PATH = DATA_DIR / 'gen3_rules.json'
 TIER_POINTS = {'特等': 40, '上等': 30, '中等': 20, '下等': 10}
 ENCYCLOPEDIA_POINTS = {'SS': 12, 'S': 8, 'A': 4, 'B': 0,
                        'C': -4, 'D': -8, 'E': -12}
@@ -278,25 +277,6 @@ def load_strength_scores(path: Path = STRENGTH_PATH) -> tuple[dict, tuple]:
 STRENGTH_SCORES, COMBINATION_RECOMMENDATIONS = load_strength_scores()
 
 
-def normalize_strategy_profile(profile='oas') -> str:
-    value = getattr(profile, 'value', profile)
-    return str(value or 'oas').lower()
-
-
-def load_gen3_rules(path: Path = GEN3_RULES_PATH) -> dict:
-    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
-
-
-GEN3_RULES = load_gen3_rules()
-
-
-def gen3_group(name: str, group: str) -> bool:
-    target = normalize_name(name) or name
-    members = (normalize_name(member) or member for member in
-               GEN3_RULES.get('hero_groups', {}).get(group, ()))
-    return target in members
-
-
 def load_encyclopedia(path: Path = ENCYCLOPEDIA_PATH) -> tuple[dict, dict, dict]:
     if not path.exists():
         return {}, {}, {}
@@ -419,21 +399,11 @@ def role_tags(entry: Entry, *, defense: int | None = None, profile='oas') -> set
         tags.add('tempo')
     elif extra == '综合':
         tags.add('support')
-    if normalize_strategy_profile(profile) == 'share_gen3':
-        if gen3_group(entry.name, 'fire_providers'):
-            tags.add('fire')
-        if gen3_group(entry.name, 'tempo'):
-            tags.add('tempo')
-        if gen3_group(entry.name, 'protection'):
-            tags.add('shield')
     return tags
 
 
 def is_fire_supplier(name: str, catalog: Mapping[str, Entry] = CATALOG, *, profile='oas') -> bool:
     entry = catalog.get(name)
-    if (entry is not None and normalize_strategy_profile(profile) == 'share_gen3'
-            and gen3_group(name, 'fire_providers')):
-        return True
     return entry is not None and 'fire' in role_tags(entry, profile=profile)
 
 
@@ -513,14 +483,6 @@ def tier_points(entry: Entry, team: Iterable[str] = (), *, speed: int | None = N
 def strength_points(entry: Entry, team: Iterable[str] = (), *, speed: int | None = None,
                     defense: int | None = None, profile='oas') -> float:
     """新表独立强度分；用户指定评级及条件形态保持优先。"""
-    if normalize_strategy_profile(profile) == 'share_gen3':
-        score = GEN3_RULES.get('tier_strength', {}).get(entry.name)
-        if isinstance(score, (int, float)):
-            scale = GEN3_RULES.get('score_scale', {})
-            low = float(scale.get('min', -1.0))
-            high = float(scale.get('max', 1.0))
-            if high > low:
-                return min(45.0, max(0.0, (float(score) - low) / (high - low) * 45.0))
     old = tier_points(entry, team, speed=speed, defense=defense)
     if entry.name in USER_TIERS or entry.name in USER_RATINGS or entry.name in (
             '云外镜', '茨木童子'):
@@ -709,12 +671,7 @@ def plan_lineup(available: Iterable[str], *, team_size: int = 5,
         raise ValueError('队伍人数配置无效')
     if len(required) != len(set(required)) or any(name not in catalog for name in required):
         raise ValueError('已选阵容含重复或未知式神')
-    summon_users = SUMMON_SLOT_USERS
-    if normalize_strategy_profile(profile) == 'share_gen3':
-        summon_users = frozenset(normalize_name(name, catalog) or name for name in
-                                 GEN3_RULES.get('hero_groups', {}).get(
-                                     'summon_slot_users', summon_users))
-    if len(summon_users.intersection(required)) > 1:
+    if len(SUMMON_SLOT_USERS.intersection(required)) > 1:
         raise ValueError('已选阵容占用多个我方召唤位')
     if max_fire is not None and (max_fire < 0 or
             sum(is_fire_supplier(name, catalog, profile=profile) for name in required) > max_fire):

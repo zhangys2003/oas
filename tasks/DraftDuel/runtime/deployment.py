@@ -330,8 +330,6 @@ class DraftDuelDeploymentMixin:
             mate = getattr(self, '_battle_mate_names', None)
             mate_plan = ()
             plan = None
-            profile = getattr(self.config.draft_duel.draft_duel_config,
-                              'strategy_profile', 'oas')
             if getattr(self.config.draft_duel.draft_duel_config, 'use_trained_model', False) and mate:
                 role = 'captain' if self.config.draft_duel.draft_duel_config.user_status.value == 'leader' else 'member'
                 own_arg, mate_arg = (names, mate) if role == 'captain' else (mate, names)
@@ -359,10 +357,10 @@ class DraftDuelDeploymentMixin:
                         except Exception as e:
                             logger.warning(f'DraftDuel: joint plan failed, fallback: {e}')
                             plan = plan_lineup(names, team_size=min(3, len(names)),
-                                               locked=[], max_fire=1, profile=profile)
+                                               locked=[], max_fire=1)
                     else:
                         plan = plan_lineup(names, team_size=min(3, len(names)), locked=[],
-                                           max_fire=1, profile=profile)
+                                           max_fire=1)
                 except Exception as e:
                     logger.warning(f'DraftDuel: field plan failed: {e}')
                     return False
@@ -370,7 +368,7 @@ class DraftDuelDeploymentMixin:
             if getattr(self, '_match_record', None):
                 self._match_record.record_battle_plan(plan, mate_plan)
             breakdown = score_team((*plan, *mate_plan), expected_size=6 if mate_plan else 3,
-                                   include_stats=True, profile=profile)
+                                   include_stats=True)
             logger.info(
                 f'DraftDuel: matrix field total={breakdown.total:.1f} '
                 f'{breakdown.summary()} details={breakdown.details}'
@@ -448,7 +446,7 @@ class DraftDuelDeploymentMixin:
 
     def _auto_form_field(self) -> bool:
         """后续小局等待战斗；大厅未成功开启时，在上卡页补开自动上阵。"""
-        timer = Timer(120).start()
+        timer = Timer(180).start()
         while not timer.reached():
             self.device.stuck_record_clear()
             self.screenshot()
@@ -462,5 +460,5 @@ class DraftDuelDeploymentMixin:
                 if self.appear_then_click(self.I_ENABEL_AUTO_1, interval=1):
                     logger.info('DraftDuel: 上卡页补开自动上阵，等待出现取消自动或进入战斗')
             self.device.sleep(0.5)
-        logger.warning('DraftDuel: automatic deployment did not enter battle within 120s')
+        logger.warning('DraftDuel: automatic deployment did not enter battle within 180s')
         return False

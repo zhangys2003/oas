@@ -38,41 +38,6 @@ def load_runtime(filename):
 
 
 class MatrixScoringTests(unittest.TestCase):
-    def test_gen3_profile_is_opt_in_and_uses_share_rules(self):
-        names = ['辉夜姬', '因幡辉夜姬']
-        oas = ScoringMatrix(names)
-        gen3 = ScoringMatrix(names, profile='share_gen3')
-        self.assertEqual(oas.profile, 'oas')
-        self.assertLess(dict(gen3.score(names).parts)['重复'],
-                        dict(oas.score(names).parts)['重复'])
-        self.assertNotEqual(s.strength_points(s.CATALOG['歌留多']),
-                            s.strength_points(s.CATALOG['歌留多'], profile='share_gen3'))
-
-    def test_gen3_summon_slot_rules_apply_to_planning_and_legality(self):
-        names = ['丑时之女', '千姬']
-        self.assertTrue(legal_lineup(names))
-        self.assertFalse(legal_lineup(names, profile='share_gen3'))
-        with self.assertRaises(ValueError):
-            s.plan_lineup(names + ['薰'], team_size=2, locked=names,
-                          profile='share_gen3')
-
-    def test_gen3_positive_and_negative_pairs_are_applied(self):
-        positive = ScoringMatrix(['福悦座敷童子', '云间不见岳'], profile='share_gen3')
-        negative = ScoringMatrix(['流光追月神', '鲸汐千姬'], profile='share_gen3')
-        self.assertAlmostEqual(dict(positive.score(positive.abilities).parts)['搭配'], 14.56)
-        self.assertAlmostEqual(dict(negative.score(negative.abilities).parts)['搭配'], -11.04)
-
-    def test_gen3_hard_conflicts_are_blocked_only_in_share_profile(self):
-        conflicts = [
-            ['辉夜姬', '因幡辉夜姬'],
-            ['辉夜姬', '鲸汐千姬'],
-            ['因幡辉夜姬', '鲸汐千姬'],
-            ['辉夜姬', '祸津神'],
-        ]
-        for names in conflicts:
-            self.assertTrue(legal_lineup(names))
-            self.assertFalse(legal_lineup(names, profile='share_gen3'))
-
     def test_flame_requires_either_enabler_and_does_not_mean_fire_supply(self):
         self.assertFalse(s.flame_partners(['凤凰火', '清姬']))
         self.assertFalse(s.flame_partners(['云间不见岳']))

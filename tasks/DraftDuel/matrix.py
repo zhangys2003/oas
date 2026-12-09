@@ -77,17 +77,9 @@ class Plan:
 
 def legal_lineup(names: Iterable[str], *, profile='oas') -> bool:
     names = tuple(names)
-    summon_users = data.SUMMON_SLOT_USERS
     members = set(names)
-    if data.normalize_strategy_profile(profile) == 'share_gen3':
-        groups = data.GEN3_RULES.get('hero_groups', {})
-        summon_users = frozenset(data.normalize_name(name) or name for name in
-                                 groups.get('summon_slot_users', summon_users))
-        hard_pairs = [frozenset(data.normalize_name(name) or name for name in pair)
-                      for pair in data.GEN3_RULES.get('hard_conflict_pairs', ())]
-        if any(pair <= members for pair in hard_pairs):
-            return False
-    return len(names) == len(set(names)) and len(summon_users.intersection(names)) <= 1
+    return (len(names) == len(set(names))
+            and len(data.SUMMON_SLOT_USERS.intersection(members)) <= 1)
 
 
 class ScoringMatrix:
@@ -97,25 +89,13 @@ class ScoringMatrix:
                  profile='oas'):
         self.catalog = data.CATALOG if catalog is None else catalog
         self.speeds, self.defenses = speeds or {}, defenses or {}
-        self.profile = data.normalize_strategy_profile(profile)
-        self.gen3 = self.profile == 'share_gen3'
-        self.gen3_groups = {
-            group: frozenset(data.normalize_name(name, self.catalog) or name for name in names)
-            for group, names in data.GEN3_RULES.get('hero_groups', {}).items()
-        } if self.gen3 else {}
+        self.profile = 'oas'
         self.abilities = {}
         for name in sorted(set(names)):
             if name not in self.catalog:
                 raise ValueError(f'未知式神: {name}')
             entry = self.catalog[name]
             tags = set(data.role_tags(entry, defense=self.defenses.get(name), profile=profile))
-            if self.gen3:
-                if name in self.gen3_groups.get('fire_providers', ()):
-                    tags.add('fire')
-                if name in self.gen3_groups.get('tempo', ()):
-                    tags.add('tempo')
-                if name in self.gen3_groups.get('protection', ()):
-                    tags.add('shield')
             tags = frozenset(tags)
             fire = (WEIGHTS['secondary_fire'] if name in data.SECONDARY_FIRE
                     else 1.0) if 'fire' in tags else 0.0
@@ -134,13 +114,6 @@ class ScoringMatrix:
             members = frozenset(members)
             if members <= self.abilities.keys():
                 rules[members] = float(points)
-        if self.gen3:
-            for field in ('positive_pairs', 'negative_pairs'):
-                for members, points in data.GEN3_RULES.get(field, ()):
-                    members = frozenset(data.normalize_name(name, self.catalog) or name
-                                        for name in members)
-                    if members <= self.abilities.keys():
-                        rules[members] = float(points)
         self.pairs = {members: points for members, points in rules.items() if len(members) == 2}
         self.combos = {members: points for members, points in rules.items() if len(members) > 2}
 
@@ -157,8 +130,6 @@ class ScoringMatrix:
         members = set(team)
         progress = min(1.0, len(team) / expected_size)
         fire_target = 2 if expected_size >= 4 else 1
-        if self.gen3:
-            fire_target = min(2, max(1, round(expected_size / 3)))
         damage_target = 2
         fire = sum(row.fire_units > 0 for row in rows)
         damage = sum(row.damage for row in rows)
@@ -206,18 +177,7 @@ class ScoringMatrix:
         redundancy += WEIGHTS['extra_damage'] * max(0, damage - damage_target)
         redundancy += WEIGHTS['extra_protect'] * max(0, protect - 1)
         redundancy += WEIGHTS['extra_healer'] * max(0, sum(row.heal_only for row in rows) - 1)
-        summon_users = data.SUMMON_SLOT_USERS
-        if self.gen3:
-            summon_users = self.gen3_groups.get('summon_slot_users', summon_users)
-        redundancy += 20 * max(0, len(summon_users & members) - 1)
-        if self.gen3:
-            pure_fire = self.gen3_groups.get('pure_fire', ())
-            redundancy += 18 * max(0, len(pure_fire & members) - 2)
-            realms = self.gen3_groups.get('realm_conflict', ())
-            redundancy += 14 * max(0, len(realms & members) - 1)
-            fire_realms = self.gen3_groups.get('fire_realm_clash', ())
-            if len(fire_realms & members) > 1:
-                redundancy += 12 * (len(fire_realms & members) - 1)
+        redundancy += 20 * max(0, len(data.SUMMON_SLOT_USERS & members) - 1)
         if {'椒图', '莹草'} <= members:
             redundancy += WEIGHTS['grass_protect'] * max(0, protect - 2)
         redundancy += WEIGHTS['weak_damage'] * sum(

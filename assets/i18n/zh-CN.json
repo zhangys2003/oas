@@ -22,8 +22,6 @@
   "draft_duel_config": "协同对弈配置",
   "draft_duel_user_status_help": "队长负责邀请好友和开始匹配；队员原地等待组队邀请",
   "use_teammate_recommendation": "选择队友推荐式神",
-  "strategy_profile": "选卡与上阵策略",
-  "draft_duel_strategy_profile_help": "OAS：使用当前策略；分享包 Gen3：使用协同对弈 0.0.816 分享包中的强度、功能闭环和冲突规则。",
   "use_trained_model": "使用训练模型",
   "save_real_match": "保存真实对局",
   "draft_duel_use_teammate_recommendation_help": "默认关闭，直接按策略选卡；开启后优先选择队友推荐式神，倒计时到22秒仍无推荐时按策略选择。",
