@@ -1,0 +1,749 @@
+[
+  {
+    "itemName": "tutorial_manual",
+    "imageName": "res_tutorial_manual.png",
+    "roiFront": "28,641,58,47",
+    "roiBack": "0,590,132,130",
+    "method": "Template matching",
+    "threshold": 0.87,
+    "description": "剧情手动战斗模式按钮"
+  },
+  {
+    "itemName": "tutorial_basic_prompt",
+    "imageName": "res_tutorial_basic_prompt.png",
+    "roiFront": "826,363,356,107",
+    "roiBack": "779,320,480,184",
+    "method": "Template matching",
+    "threshold": 0.87,
+    "description": "首次基础术式操作提示"
+  },
+  {
+    "itemName": "tutorial_target_prompt",
+    "imageName": "res_tutorial_target_prompt.png",
+    "roiFront": "542,310,401,77",
+    "roiBack": "501,271,501,145",
+    "method": "Template matching",
+    "threshold": 0.86,
+    "description": "首次选择技能释放目标提示"
+  },
+  {
+    "itemName": "tutorial_guard_guide",
+    "imageName": "res_tutorial_guard_guide.png",
+    "roiFront": "1084,607,90,102",
+    "roiBack": "1055,586,159,134",
+    "method": "Template matching",
+    "threshold": 0.94,
+    "description": "言灵守引导高亮"
+  },
+  {
+    "itemName": "tutorial_self_target",
+    "imageName": "res_tutorial_self_target.png",
+    "roiFront": "451,333,52,52",
+    "roiBack": "426,302,119,112",
+    "method": "Template matching",
+    "threshold": 0.65,
+    "description": "言灵守选中后晴明身上的蓝色释放标记"
+  },
+  {
+    "itemName": "tutorial_enemy_target",
+    "imageName": "res_tutorial_enemy_target.png",
+    "roiFront": "762,162,38,38",
+    "roiBack": "363,43,672,385",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "剧情敌方橙色可选目标"
+  },
+  {
+    "itemName": "tutorial_enemy_target_alt",
+    "imageName": "res_tutorial_enemy_target_alt.png",
+    "roiFront": "602,182,43,47",
+    "roiBack": "352,32,779,438",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "森林调查橙色目标"
+  },
+  {
+    "itemName": "tutorial_snow_guide",
+    "imageName": "res_tutorial_snow_guide.png",
+    "roiFront": "1077,596,95,108",
+    "roiBack": "1048,579,154,141",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "雪女暴风雪引导高亮"
+  },
+  {
+    "itemName": "tutorial_dog_skill",
+    "imageName": "res_tutorial_dog_skill.png",
+    "roiFront": "1195,632,55,68",
+    "roiBack": "1173,602,105,118",
+    "method": "Template matching",
+    "threshold": 0.9,
+    "description": "犬神第三技能（鬼火充足时）"
+  },
+  {
+    "itemName": "tutorial_rotate",
+    "imageName": "res_tutorial_rotate.png",
+    "roiFront": "541,406,222,36",
+    "roiBack": "468,372,385,83",
+    "method": "Template matching",
+    "threshold": 0.84,
+    "description": "滑动可旋转镜头文字"
+  },
+  {
+    "itemName": "tutorial_first_scene",
+    "imageName": "res_tutorial_first_scene.png",
+    "roiFront": "147,38,275,83",
+    "roiBack": "111,21,352,135",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "首次战斗固定庭院屋檐"
+  },
+  {
+    "itemName": "tutorial_forest_scene",
+    "imageName": "res_tutorial_forest_scene.png",
+    "roiFront": "0,71,341,66",
+    "roiBack": "0,36,395,135",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "森林调查战斗固定桥栏"
+  },
+  {
+    "itemName": "tutorial_dog_scene",
+    "imageName": "res_tutorial_dog_scene.png",
+    "roiFront": "132,28,256,58",
+    "roiBack": "90,0,352,115",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "犬神剧情战斗屋檐"
+  },
+  {
+    "itemName": "summon_entry_guide",
+    "imageName": "res_summon_entry_guide.png",
+    "roiFront": "1022,274,66,86",
+    "roiBack": "924,152,239,241",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "庭院首次召唤引导手势"
+  },
+  {
+    "itemName": "summon_blue_guide",
+    "imageName": "res_summon_blue_guide.png",
+    "roiFront": "621,622,58,92",
+    "roiBack": "570,545,143,175",
+    "method": "Template matching",
+    "threshold": 0.81,
+    "description": "神秘召唤引导手势"
+  },
+  {
+    "itemName": "summon_jade_guide",
+    "imageName": "res_summon_jade_guide.png",
+    "roiFront": "797,601,34,33",
+    "roiBack": "770,578,95,110",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "新手勾玉召唤引导箭头上半部"
+  },
+  {
+    "itemName": "summon_normal_guide",
+    "imageName": "res_summon_normal_guide.png",
+    "roiFront": "482,620,51,83",
+    "roiBack": "410,545,171,175",
+    "method": "Template matching",
+    "threshold": 0.81,
+    "description": "普通召唤引导手势"
+  },
+  {
+    "itemName": "summon_exit_guide",
+    "imageName": "res_summon_exit_guide.png",
+    "roiFront": "58,43,66,100",
+    "roiBack": "11,0,171,171",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "召唤教程返回引导手势"
+  },
+  {
+    "itemName": "summon_draw_guide",
+    "imageName": "res_summon_draw_guide.png",
+    "roiFront": "651,276,94,96",
+    "roiBack": "476,139,378,438",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "画符教学手势"
+  },
+  {
+    "itemName": "summon_draw_guide_alt",
+    "imageName": "res_summon_draw_guide_alt.png",
+    "roiFront": "604,464,77,85",
+    "roiBack": "469,139,384,444",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "勾玉画符教学手势"
+  },
+  {
+    "itemName": "summon_result_confirm",
+    "imageName": "res_summon_result_confirm.png",
+    "roiFront": "416,617,177,51",
+    "roiBack": "378,592,256,118",
+    "method": "Template matching",
+    "threshold": 0.87,
+    "description": "初次召唤结果确定按钮"
+  },
+  {
+    "itemName": "summon_result_bone",
+    "imageName": "res_summon_result_bone.png",
+    "roiFront": "337,182,33,70",
+    "roiBack": "310,159,106,145",
+    "method": "Template matching",
+    "threshold": 0.9,
+    "description": "首次神秘召唤骨女名称"
+  },
+  {
+    "itemName": "summon_result_snow",
+    "imageName": "res_summon_result_snow.png",
+    "roiFront": "337,182,33,70",
+    "roiBack": "310,159,106,145",
+    "method": "Template matching",
+    "threshold": 0.9,
+    "description": "首次勾玉召唤雪女名称"
+  },
+  {
+    "itemName": "summon_result_normal",
+    "imageName": "res_summon_result_normal.png",
+    "roiFront": "650,553,147,30",
+    "roiBack": "640,528,167,75",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "普通符咒结果页的召唤次数栏"
+  },
+  {
+    "itemName": "summon_result_normal_confirm",
+    "imageName": "res_summon_result_normal_confirm.png",
+    "roiFront": "479,630,60,26",
+    "roiBack": "469,605,80,71",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "普通符咒结果页的确定文字"
+  },
+  {
+    "itemName": "lineup_entry_guide",
+    "imageName": "res_lineup_entry_guide.png",
+    "roiFront": "267,361,211,64",
+    "roiBack": "192,299,363,160",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "首次阵容配置提示"
+  },
+  {
+    "itemName": "lineup_entry",
+    "imageName": "res_lineup_entry.png",
+    "roiFront": "493,688,299,26",
+    "roiBack": "427,662,427,58",
+    "method": "Template matching",
+    "threshold": 0.87,
+    "description": "准备页面点击式神区域进行配置"
+  },
+  {
+    "itemName": "lineup_ready",
+    "imageName": "res_lineup_ready.png",
+    "roiFront": "1135,566,94,47",
+    "roiBack": "1092,517,186,159",
+    "method": "Template matching",
+    "threshold": 0.84,
+    "description": "准备鼓上的准备文字"
+  },
+  {
+    "itemName": "lineup_list",
+    "imageName": "res_lineup_list.png",
+    "roiFront": "259,470,172,39",
+    "roiBack": "214,441,317,83",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "换式神界面搜索式神栏"
+  },
+  {
+    "itemName": "lineup_ubume_card",
+    "imageName": "res_lineup_ubume_card.png",
+    "roiFront": "282,530,77,113",
+    "roiBack": "203,487,783,190",
+    "method": "Template matching",
+    "threshold": 0.86,
+    "description": "阵容候选栏待宵姑获鸟头像"
+  },
+  {
+    "itemName": "lineup_ubume_active",
+    "imageName": "res_lineup_ubume_active.png",
+    "roiFront": "581,319,114,143",
+    "roiBack": "394,241,497,265",
+    "method": "Template matching",
+    "threshold": 0.84,
+    "description": "已上阵待宵姑获鸟模型"
+  },
+  {
+    "itemName": "lineup_ubume_active_card",
+    "imageName": "res_lineup_ubume_active_card.png",
+    "roiFront": "377,513,44,40",
+    "roiBack": "229,450,855,137",
+    "method": "Template matching",
+    "threshold": 0.88,
+    "description": "待宵姑获鸟卡片出战交叉标记和金色覆盖"
+  },
+  {
+    "itemName": "lineup_bone_model",
+    "imageName": "res_lineup_bone_model.png",
+    "roiFront": "583,294,120,174",
+    "roiBack": "182,175,949,332",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "换下骨女的场上模型"
+  },
+  {
+    "itemName": "tutorial_guard_guide_alt",
+    "imageName": "res_tutorial_guard_guide_alt.png",
+    "roiFront": "1079,594,95,106",
+    "roiBack": "1055,577,166,143",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "言灵守引导高亮另一帧"
+  },
+  {
+    "itemName": "tutorial_snow_guide_alt",
+    "imageName": "res_tutorial_snow_guide_alt.png",
+    "roiFront": "1077,596,95,108",
+    "roiBack": "1048,579,154,141",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "雪女暴风雪引导高亮另一帧"
+  },
+  {
+    "itemName": "tutorial_enemy_target_dog",
+    "imageName": "res_tutorial_enemy_target_dog.png",
+    "roiFront": "607,201,36,36",
+    "roiBack": "393,97,455,331",
+    "method": "Template matching",
+    "threshold": 0.84,
+    "description": "犬神剧情敌方橙色目标"
+  },
+  {
+    "itemName": "tutorial_enemy_target_frozen",
+    "imageName": "res_tutorial_enemy_target_frozen.png",
+    "roiFront": "815,166,32,34",
+    "roiBack": "524,80,538,255",
+    "method": "Template matching",
+    "threshold": 0.84,
+    "description": "冰冻敌人的橙色目标"
+  },
+  {
+    "itemName": "tutorial_fire_intro",
+    "imageName": "res_tutorial_fire_intro.png",
+    "roiFront": "269,403,412,113",
+    "roiBack": "234,359,786,248",
+    "method": "Template matching",
+    "threshold": 0.86,
+    "description": "鬼火定义教学说明"
+  },
+  {
+    "itemName": "tutorial_fire_refill",
+    "imageName": "res_tutorial_fire_refill.png",
+    "roiFront": "537,459,463,110",
+    "roiBack": "483,400,559,200",
+    "method": "Template matching",
+    "threshold": 0.86,
+    "description": "鬼火条教学说明"
+  },
+  {
+    "itemName": "tutorial_fire_cost",
+    "imageName": "res_tutorial_fire_cost.png",
+    "roiFront": "854,393,389,103",
+    "roiBack": "807,359,469,172",
+    "method": "Template matching",
+    "threshold": 0.86,
+    "description": "技能鬼火消耗教学说明"
+  },
+  {
+    "itemName": "tutorial_auto_unlock",
+    "imageName": "res_tutorial_auto_unlock.png",
+    "roiFront": "0,0,483,150",
+    "roiBack": "0,0,619,193",
+    "method": "Template matching",
+    "threshold": 0.88,
+    "description": "首次可自动战斗的纸伞场景"
+  },
+  {
+    "itemName": "summon_entry_guide_alt",
+    "imageName": "res_summon_entry_guide_alt.png",
+    "roiFront": "1022,274,66,86",
+    "roiBack": "924,152,239,241",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "庭院首次召唤引导手势另一帧"
+  },
+  {
+    "itemName": "summon_story_guide",
+    "imageName": "res_summon_story_guide.png",
+    "roiFront": "421,400,70,90",
+    "roiBack": "276,255,338,303",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "召唤返回后森林调查的引导手势"
+  },
+  {
+    "itemName": "summon_exit_guide_alt",
+    "imageName": "res_summon_exit_guide_alt.png",
+    "roiFront": "61,58,76,119",
+    "roiBack": "0,0,186,200",
+    "method": "Template matching",
+    "threshold": 0.79,
+    "description": "召唤返回引导手势另一帧"
+  },
+  {
+    "itemName": "summon_normal_guide_alt",
+    "imageName": "res_summon_normal_guide_alt.png",
+    "roiFront": "473,621,59,81",
+    "roiBack": "400,552,179,168",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "普通召唤引导手势另一帧"
+  },
+  {
+    "itemName": "lineup_ubume_model_alt",
+    "imageName": "res_lineup_ubume_model_alt.png",
+    "roiFront": "575,321,121,143",
+    "roiBack": "394,241,497,265",
+    "method": "Template matching",
+    "threshold": 0.84,
+    "description": "已上阵待宵姑获鸟模型另一帧"
+  },
+  {
+    "itemName": "tutorial_self_target_alt",
+    "imageName": "res_tutorial_self_target_alt.png",
+    "roiFront": "451,333,52,52",
+    "roiBack": "426,302,119,112",
+    "method": "Template matching",
+    "threshold": 0.77,
+    "description": "言灵守蓝色释放标记的动画变体"
+  },
+  {
+    "itemName": "tutorial_enemy_target_last",
+    "imageName": "res_tutorial_enemy_target_last.png",
+    "roiFront": "812,163,40,41",
+    "roiBack": "517,83,538,265",
+    "method": "Template matching",
+    "threshold": 0.84,
+    "description": "森林调查最后一只敌方目标圆环"
+  },
+  {
+    "itemName": "tutorial_enemy_target_last_alt",
+    "imageName": "res_tutorial_enemy_target_last_alt.png",
+    "roiFront": "817,163,40,39",
+    "roiBack": "517,83,538,265",
+    "method": "Template matching",
+    "threshold": 0.84,
+    "description": "森林调查敌方目标圆环另一帧"
+  },
+  {
+    "itemName": "tutorial_enemy_target_dog_alt",
+    "imageName": "res_tutorial_enemy_target_dog_alt.png",
+    "roiFront": "608,200,40,43",
+    "roiBack": "393,97,455,331",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "犬神教程目标圆环"
+  },
+  {
+    "itemName": "tutorial_enemy_target_first_alt",
+    "imageName": "res_tutorial_enemy_target_first_alt.png",
+    "roiFront": "774,171,36,32",
+    "roiBack": "483,65,538,326",
+    "method": "Template matching",
+    "threshold": 0.85,
+    "description": "首战后段敌方橙色目标标记"
+  },
+  {
+    "itemName": "summon_continue",
+    "imageName": "res_summon_continue.png",
+    "roiFront": "545,465,183,25",
+    "roiBack": "483,441,324,73",
+    "method": "Template matching",
+    "threshold": 0.82,
+    "description": "召唤小白对话点击任意位置继续"
+  },
+  {
+    "itemName": "summon_lobby_title",
+    "imageName": "res_summon_lobby_title.png",
+    "roiFront": "160,10,69,37",
+    "roiBack": "141,0,131,76",
+    "method": "Template matching",
+    "threshold": 0.86,
+    "description": "召唤界面标题"
+  },
+  {
+    "itemName": "summon_result_blue_spent",
+    "imageName": "res_summon_result_blue_spent.png",
+    "roiFront": "759,567,90,39",
+    "roiBack": "676,538,237,79",
+    "method": "Template matching",
+    "threshold": 0.88,
+    "description": "神秘召唤已耗尽首张蓝票"
+  },
+  {
+    "itemName": "summon_result_jade_spent",
+    "imageName": "res_summon_result_jade_spent.png",
+    "roiFront": "756,570,109,34",
+    "roiBack": "676,538,237,79",
+    "method": "Template matching",
+    "threshold": 0.88,
+    "description": "勾玉召唤已耗尽首100勾玉"
+  },
+  {
+    "itemName": "lineup_ready_alt",
+    "imageName": "res_lineup_ready_alt.png",
+    "roiFront": "1099,546,39,105",
+    "roiBack": "1066,506,110,174",
+    "method": "Template matching",
+    "threshold": 0.87,
+    "description": "准备鼓左侧轮廓（避开鼠标）"
+  },
+  {
+    "itemName": "lineup_ubume_battle_portrait",
+    "imageName": "res_lineup_ubume_battle_portrait.png",
+    "roiFront": "1006,640,40,37",
+    "roiBack": "851,607,414,108",
+    "method": "Template matching",
+    "threshold": 0.89,
+    "description": "开战后的待宵姑获鸟出战头像"
+  },
+  {
+    "itemName": "lineup_ubume_battle_portrait_alt",
+    "imageName": "res_lineup_ubume_battle_portrait_alt.png",
+    "roiFront": "1006,641,40,37",
+    "roiBack": "851,607,414,108",
+    "method": "Template matching",
+    "threshold": 0.89,
+    "description": "开战后的待宵姑获鸟出战头像另一帧"
+  },
+  {
+    "itemName": "tutorial_auto",
+    "imageName": "res_tutorial_auto.png",
+    "roiFront": "32,640,51,41",
+    "roiBack": "0,583,135,135",
+    "method": "Template matching",
+    "threshold": 0.86,
+    "description": "战斗自动按钮"
+  },
+  {
+    "itemName": "tutorial_bind_basic_selected",
+    "imageName": "res_tutorial_bind_basic_selected.png",
+    "roiFront": "972,628,72,68",
+    "roiBack": "945,600,124,119",
+    "method": "Template matching",
+    "threshold": 0.91,
+    "description": "犬神剧情晴明基础术式选中状态"
+  },
+  {
+    "itemName": "tutorial_bind_available",
+    "imageName": "res_tutorial_bind_available.png",
+    "roiFront": "1098,619,57,50",
+    "roiBack": "1073,586,116,110",
+    "method": "Template matching",
+    "threshold": 0.9,
+    "description": "犬神剧情晴明言灵缚技能图标"
+  },
+  {
+    "itemName": "tutorial_guard_icon",
+    "imageName": "res_tutorial_guard_icon.png",
+    "roiFront": "1099,644,43,40",
+    "roiBack": "1084,621,88,77",
+    "method": "Template matching",
+    "threshold": 0.82,
+    "description": "首战言灵守技能图案"
+  },
+  {
+    "itemName": "tutorial_target_ring",
+    "imageName": "res_tutorial_target_ring.png",
+    "roiFront": "815,167,32,32",
+    "roiBack": "372,76,683,310",
+    "method": "Template matching",
+    "threshold": 0.82,
+    "description": "敌方可选目标橙色圆环中心"
+  },
+  {
+    "itemName": "tutorial_target_ring_frozen",
+    "imageName": "res_tutorial_target_ring_frozen.png",
+    "roiFront": "821,167,33,32",
+    "roiBack": "372,76,683,310",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "冰冻敌方可选目标圆环中心"
+  },
+  {
+    "itemName": "tutorial_target_ring_boss",
+    "imageName": "res_tutorial_target_ring_boss.png",
+    "roiFront": "608,199,32,33",
+    "roiBack": "372,76,683,310",
+    "method": "Template matching",
+    "threshold": 0.83,
+    "description": "受缚状态敌方目标圆环中心"
+  },
+  {
+    "itemName": "summon_draw_glove",
+    "imageName": "res_summon_draw_glove.png",
+    "roiFront": "603,343,47,55",
+    "roiBack": "455,241,476,352",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "画符教学动画蓝色手套特征"
+  },
+  {
+    "itemName": "summon_draw_glove_alt",
+    "imageName": "res_summon_draw_glove_alt.png",
+    "roiFront": "786,341,48,54",
+    "roiBack": "455,241,476,352",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "画符教学动画蓝色手套特征另一帧"
+  },
+  {
+    "itemName": "summon_draw_bracket",
+    "imageName": "res_summon_draw_bracket.png",
+    "roiFront": "377,84,80,90",
+    "roiBack": "345,58,138,154",
+    "method": "Template matching",
+    "threshold": 0.87,
+    "description": "画符输入区域发光左上角框"
+  },
+  {
+    "itemName": "summon_story_guide_alt",
+    "imageName": "res_summon_story_guide_alt.png",
+    "roiFront": "410,369,58,105",
+    "roiBack": "303,272,241,280",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "庭院重进后森林调查的无鼠标遮挡引导箭头"
+  },
+  {
+    "itemName": "tutorial_target_ring_forest_live",
+    "imageName": "res_tutorial_target_ring_forest_live.png",
+    "roiFront": "815,160,50,50",
+    "roiBack": "795,145,193,170",
+    "method": "Template matching",
+    "threshold": 0.71,
+    "description": "森林调查实机敌方橙色选择标记"
+  },
+  {
+    "itemName": "tutorial_target_ring_dog_live",
+    "imageName": "res_tutorial_target_ring_dog_live.png",
+    "roiFront": "619,214,22,18",
+    "roiBack": "595,189,68,65",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "犬神剧情首领身上的橙色目标标记"
+  },
+  {
+    "itemName": "lineup_ubume_hat",
+    "imageName": "res_lineup_ubume_hat.png",
+    "roiFront": "582,282,104,108",
+    "roiBack": "538,258,215,190",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "待宵姑获鸟上阵时的斗笠与面部"
+  },
+  {
+    "itemName": "lineup_ubume_battle_portrait_exp",
+    "imageName": "res_lineup_ubume_battle_portrait_exp.png",
+    "roiFront": "702,629,39,42",
+    "roiBack": "650,602,617,91",
+    "method": "Template matching",
+    "threshold": 0.86,
+    "description": "经验妖怪战斗中五人阵容的待宵姑获鸟头像"
+  },
+  {
+    "itemName": "beginner_entrance_alt",
+    "imageName": "res_beginner_entrance_alt.png",
+    "roiFront": "328,455,55,62",
+    "roiBack": "125,240,380,290",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "庭院移动后新手特权入口"
+  },
+  {
+    "itemName": "lineup_ubume_exp_field",
+    "imageName": "res_lineup_ubume_exp_field.png",
+    "roiFront": "421,407,91,84",
+    "roiBack": "349,298,225,263",
+    "method": "Template matching",
+    "threshold": 0.67,
+    "description": "经验妖怪准备态的待宵姑获鸟背影和斗笠"
+  },
+  {
+    "itemName": "summon_draw_normal_ticket_one",
+    "imageName": "res_summon_draw_normal_ticket_one.png",
+    "roiFront": "611,13,25,29",
+    "roiBack": "605,8,37,39",
+    "method": "Template matching",
+    "threshold": 0.76,
+    "description": "首次召唤符纸顶部普通符咒剩余一张"
+  },
+  {
+    "itemName": "summon_draw_blue_ticket_one",
+    "imageName": "res_summon_draw_blue_ticket_one.png",
+    "roiFront": "814,11,16,34",
+    "roiBack": "808,6,28,44",
+    "method": "Template matching",
+    "threshold": 0.87,
+    "description": "首次神秘召唤符纸顶部神秘符咒剩余一张"
+  },
+  {
+    "itemName": "summon_draw_blue_ticket_zero",
+    "imageName": "res_summon_draw_blue_ticket_zero.png",
+    "roiFront": "810,12,21,29",
+    "roiBack": "804,7,33,39",
+    "method": "Template matching",
+    "threshold": 0.88,
+    "description": "首次勾玉召唤符纸顶部神秘符咒为零"
+  },
+  {
+    "itemName": "summon_draw_jade_one_hundred",
+    "imageName": "res_summon_draw_jade_one_hundred.png",
+    "roiFront": "981,12,43,31",
+    "roiBack": "975,7,55,41",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "首次召唤符纸顶部勾玉正好一百"
+  },
+  {
+    "itemName": "tutorial_target_ring_dog_alt_live",
+    "imageName": "res_tutorial_target_ring_dog_alt_live.png",
+    "roiFront": "619,214,22,18",
+    "roiBack": "595,189,68,65",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "犬神剧情首领身上的橙色目标标记"
+  },
+  {
+    "itemName": "tutorial_speed_1",
+    "imageName": "res_tutorial_speed_1.png",
+    "roiFront": "111,603,26,22",
+    "roiBack": "85,587,74,63",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "新手战斗倍率×1"
+  },
+  {
+    "itemName": "tutorial_speed_2",
+    "imageName": "res_tutorial_speed_2.png",
+    "roiFront": "111,603,26,22",
+    "roiBack": "85,587,74,63",
+    "method": "Template matching",
+    "threshold": 0.8,
+    "description": "新手战斗倍率×2"
+  },
+  {
+    "itemName": "lineup_bone_model_right",
+    "imageName": "res_lineup_bone_model_right.png",
+    "roiFront": "965,297,111,169",
+    "roiBack": "857,240,274,265",
+    "method": "Template matching",
+    "threshold": 0.78,
+    "description": "配置式神时右侧槽位的骨女"
+  }
+]

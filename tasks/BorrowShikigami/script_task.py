@@ -7,18 +7,20 @@ from module.logger import logger
 from tasks.AutoStory.script_task import ScriptTask as AutoStoryTask
 from tasks.BorrowShikigami.assets import BorrowShikigamiAssets
 from tasks.BorrowShikigami.child_tasks import (
-    LevelingBattleFailed, LevelingBattleMixin, LevelingExperienceTask, handle_leveling_popup,
-    register_beginner_battle,
+    LevelingBattleMixin, LevelingExperienceTask, handle_leveling_popup, register_beginner_battle,
+    register_leveling_courtyard,
 )
+from tasks.BorrowShikigami.tutorial import BeginnerSummonMixin, LevelingBattleFailed, LineupUnverified
 from tasks.Component.config_base import Time
 from tasks.Component.GeneralBattle.general_battle import BattleAction
+from tasks.Component.GeneralBattle.config_general_battle import GeneralBattleConfig
 from tasks.CustomTask.script_task import EntryConfig
 import tasks.Exploration.page as exploration_pages
 from tasks.Exploration.config import ExplorationLevel
 from tasks.ExplorationFight.config import ExplorationFight, ExplorationFightConfig, ExplorationDifficulty
 from tasks.ExplorationFight.script_task import ScriptTask as ExplorationFightTask
 from tasks.ExperienceYoukai.config import ExperienceYoukai
-from tasks.GameUi.page import all_of, any_of, page_main
+from tasks.GameUi.page import all_of, any_of, page_battle, page_battle_prepare, page_battle_result, page_main
 
 
 def register_beginner_exploration(task):
@@ -32,10 +34,20 @@ def register_beginner_exploration(task):
 class FirstChapterTask(LevelingBattleMixin, ExplorationFightTask):
     def __init__(self, config, device, target_level: int | None = None):
         self.target_level = target_level
+        self._require_ubume = target_level is not None and target_level > 7
         self._result_level_candidate = None
         self._target_level_reached = False
         super().__init__(config, device)
         register_beginner_exploration(self)
+
+    def ensure_exploration_team_locked(self) -> bool:
+        if self._require_ubume:
+            # 每次进准备页都确认待宵姑获鸟，已有锁定时先解除。
+            if self.appear(self.I_EXP_LOCK):
+                self.appear_then_click(self.I_EXP_LOCK, interval=1)
+                return True
+            return False
+        return super().ensure_exploration_team_locked()
 
     def _handle_result(self, context, config):
         if self.target_level is not None and not self._target_level_reached:
@@ -62,11 +74,12 @@ class FirstChapterTask(LevelingBattleMixin, ExplorationFightTask):
         return won
 
 
-class ScriptTask(AutoStoryTask, BorrowShikigamiAssets):
+class ScriptTask(BeginnerSummonMixin, AutoStoryTask, BorrowShikigamiAssets):
     def __init__(self, config, device):
         super().__init__(config, device)
         register_beginner_battle(self)
         register_beginner_exploration(self)
+        register_leveling_courtyard(self)
 
     def screenshot(self):
         while True:
@@ -78,7 +91,11 @@ class ScriptTask(AutoStoryTask, BorrowShikigamiAssets):
         return exploration_pages.page_exp_main.category
 
     def run(self) -> bool:
-        success = self.run_leveling()
+        try:
+            success = self.run_leveling()
+        except LevelingBattleFailed as error:
+            logger.warning(f'15级起号：{error}')
+            success = False
         self.set_next_run('BorrowShikigami', finish=True, success=success)
         if success:
             logger.info('15级起号完成：已确认阴阳师等级达到15级')
@@ -91,13 +108,38 @@ class ScriptTask(AutoStoryTask, BorrowShikigamiAssets):
         level = self.read_account_level() if self._on_courtyard_main() else None
         if level is not None and level >= 15:
             return True
+        if self.appear(self.I_BORROW_PAGE):
+            if not self.borrow_ubume():
+                return False
+            return self.finish_leveling()
+        if self._lineup_visible():
+            self._inspect_resumed_lineup()
+            self._require_ubume = (
+                self._ubume_on_field()
+                or self._any_visible(self.I_LINEUP_UBUME_CARD, self.I_LINEUP_UBUME_ACTIVE_CARD)
+            )
+            self._ubume_verified = False
+            try:
+                if not self.run_general_battle():
+                    return False
+                if self._require_ubume and not self._ubume_verified:
+                    raise LineupUnverified('重跑的战斗未确认待宵姑获鸟出战')
+            finally:
+                self._require_ubume = False
+            self.goto_page(page_main, skip_first_screenshot=False)
+            level = self.read_account_level()
+        elif ((self._tutorial_auto() or self.appear(self.O_BATTLE_AUTO))
+              and not self._forced_battle_scene()):
+            # 重跑时已经处于自动探索战斗，完成本场后重新从庭院确认等级。
+            if not self.run_general_battle():
+                return False
         if ((level is None or level < 7)
                 and not self.appear(self.I_BEGINNER_EVENT_PAGE)
-                and (self.appear(self.I_STORY_BACK)
-                or self.appear(self.I_STORY_CHAT_1)
-                or self.appear(self.I_STORY_CHAT_RIGHT_EDGE))):
+                and (self._story_entry_visible()
+                     or self.appear(self.I_SUMMON_DRAW_BRACKET)
+                     or (level is not None and not self._courtyard_exploration_available()))):
             logger.info('15级起号：推进新号剧情')
-            if not self.run_story():
+            if not self.run_story(entry_timeout=2) and not self._courtyard_exploration_available():
                 return False
         if not self.ensure_level_seven():
             return False
@@ -105,6 +147,69 @@ class ScriptTask(AutoStoryTask, BorrowShikigamiAssets):
         if not self.borrow_ubume():
             return False
         return self.finish_leveling()
+
+    def _inspect_resumed_lineup(self):
+        # 从准备页重跑时先看候选栏，避免把7级前的普通探索误判为已借用。
+        timeout = Timer(12).start()
+        while not timeout.reached():
+            if self._lineup_list() or self._ubume_on_field():
+                return
+            if self._lineup_visible():
+                self._handle_ubume_prepare()
+            self.screenshot()
+        raise LineupUnverified('重跑时无法打开出战式神配置')
+
+    def _story_entry_visible(self):
+        return (self._summon_pending() or self._tutorial_manual()
+                or self.detect_page_in(page_battle_prepare, page_battle_result,
+                                       include_global=False) is not None
+                or self.appear(self.I_STORY_VIDEO_SKIP)
+                or super()._story_entry_visible())
+
+    def _check_story_finished(self):
+        if self._summon_pending() or not self._courtyard_exploration_available():
+            self._story_courtyard_frames = 0
+            return
+        return super()._check_story_finished()
+
+    def _on_courtyard_main(self):
+        return (not self.appear(self.I_CHECK_MAIN_SET)
+                and self.match_page_once(self.navigator.resolve_page(page_main)))
+
+    def _courtyard_exploration_available(self):
+        return (self._on_courtyard_main() and self.appear(self.I_MAIN_GOTO_EXPLORATION)
+                and not self.appear(self.I_STORY_BACK))
+
+    def _handle_story_frame(self):
+        if self._handle_first_summon():
+            self._reset_story_entry()
+            self._reset_story_idle()
+            return
+        if self.appear(self.I_SUMMON_DRAW_BRACKET):
+            # 纸符转动时引导和资源数量可能短暂识别不到，继续等下一帧。
+            return
+        if self.appear(self.I_SUMMON_LOBBY_TITLE):
+            # 普通召唤页留给原有导航，禁用剧情的未知页点击。
+            self.goto_page(page_main, skip_first_screenshot=False)
+            return
+        if self._post_summon_story():
+            self.device.click_record_clear()
+            self._tutorial_click_rule('继续新手对话', self.I_STORY_CHAT_1)
+            self._reset_story_idle()
+            return
+        if self.detect_page_in(page_battle, page_battle_result, include_global=False) is not None:
+            self._run_story_battle()
+            return
+        return super()._handle_story_frame()
+
+    def _run_story_battle(self):
+        self._reset_story_entry()
+        if not self.run_general_battle(
+            config=GeneralBattleConfig(), battle_key='autostory',
+            exit_matcher=self.I_STORY_BACK,
+        ):
+            raise LevelingBattleFailed('剧情战斗未获胜，本轮暂停等待重试')
+        self._reset_story_idle()
 
     def read_account_level(self):
         previous = None
@@ -141,6 +246,14 @@ class ScriptTask(AutoStoryTask, BorrowShikigamiAssets):
         level = self.read_account_level()
         if level is None:
             return False
+        if level < 7 and not self._courtyard_exploration_available():
+            # 新手庭院可提前读出等级，探索入口需要完成当前引导才可用。
+            if not self.run_story(entry_timeout=2):
+                logger.warning('新手剧情未结束，庭院探索入口尚不可用')
+                return False
+            level = self.read_account_level()
+            if level is None:
+                return False
         settings = ExplorationFight(exploration_fight_config=ExplorationFightConfig(
             difficulty=ExplorationDifficulty.SIMPLE,
             start_chapter=ExplorationLevel.EXPLORATION_1,
@@ -174,6 +287,8 @@ class ScriptTask(AutoStoryTask, BorrowShikigamiAssets):
             runner.run()
         except TaskEnd:
             pass
+        except LineupUnverified:
+            raise
         except LevelingBattleFailed as error:
             logger.warning(f'15级起号：{error}')
             return False
@@ -200,7 +315,7 @@ class ScriptTask(AutoStoryTask, BorrowShikigamiAssets):
         self.screenshot()
         if not (self.appear(self.I_BORROW_PAGE)
                 or self.appear(self.I_BEGINNER_EVENT_PAGE)
-                or self.appear(self.I_BEGINNER_ENTRANCE)):
+                or self._any_visible(self.I_BEGINNER_ENTRANCE, self.I_BEGINNER_ENTRANCE_ALT)):
             self.goto_page(page_main, skip_first_screenshot=False)
 
         timeout = Timer(60).start()
@@ -231,10 +346,11 @@ class ScriptTask(AutoStoryTask, BorrowShikigamiAssets):
                 else:
                     self.appear_then_click(self.I_BEGINNER_PRIVILEGE, interval=2)
                 continue
-            if self.appear(self.I_BEGINNER_ENTRANCE) or self.appear(self.I_CHECK_MAIN):
+            if self._on_courtyard_main():
                 if borrowed:
                     return True
-                self.appear_then_click(self.I_BEGINNER_ENTRANCE, interval=2)
+                if not self.appear_then_click(self.I_BEGINNER_ENTRANCE, interval=2):
+                    self.appear_then_click(self.I_BEGINNER_ENTRANCE_ALT, interval=2)
 
         logger.warning('借用待宵姑获鸟超时，请检查新手特权入口、借用名额和当前页面')
         return False

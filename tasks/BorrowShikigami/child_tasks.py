@@ -1,20 +1,28 @@
 from module.base.timer import Timer
 from module.logger import logger
+from tasks.AutoStory.assets import AutoStoryAssets
 from tasks.AutoStory.script_task import handle_startup_popup
 from tasks.BorrowShikigami.assets import BorrowShikigamiAssets
+from tasks.BorrowShikigami.tutorial import BeginnerTutorialMixin, LevelingBattleFailed, LineupUnverified
 from tasks.ExperienceYoukai.script_task import ScriptTask as ExperienceYoukaiTask
-from tasks.GameUi.page import any_of, page_battle, page_team
+from tasks.GameUi.page import all_of, any_of, page_battle, page_battle_prepare, page_main, page_team
 from tasks.Restart.assets import RestartAssets
 
 
-class LevelingBattleFailed(Exception):
-    pass
-
-
 def register_beginner_battle(task):
-    """为起号任务的页面副本补充左下角“自动”识别。"""
+    """为起号任务的页面副本补充新手手动、自动和准备页识别。"""
     page = task.navigator.resolve_page(page_battle)
-    page.recognizer = any_of(page.recognizer, task.O_BATTLE_AUTO)
+    page.recognizer = any_of(page.recognizer, task._tutorial_manual, task._tutorial_auto,
+                             task.O_BATTLE_AUTO, task.O_BATTLE_HAND)
+    prepare = task.navigator.resolve_page(page_battle_prepare)
+    prepare.recognizer = any_of(prepare.recognizer, task._lineup_visible)
+
+
+def register_leveling_courtyard(task):
+    page = task.navigator.resolve_page(page_main)
+    page.recognizer = any_of(page.recognizer, all_of(
+        task.I_MAIN_GOTO_TEAM, task.I_MAIN_GOTO_COLLECTION, task.I_MAIN_GOTO_ONMYODO,
+    ))
 
 
 def handle_leveling_popup(task) -> bool:
@@ -32,17 +40,24 @@ def handle_leveling_popup(task) -> bool:
         if task.appear(target):
             task.appear_then_click(target, interval=1)
             return True
-    if (task.appear(BorrowShikigamiAssets.I_BEGINNER_GUIDE_CHARACTER)
-            and task.appear(BorrowShikigamiAssets.I_BEGINNER_GUIDE_CONTINUE)):
-        task.appear_then_click(BorrowShikigamiAssets.I_BEGINNER_GUIDE_CONTINUE, interval=1)
-        return True
+    if task.appear(BorrowShikigamiAssets.I_BEGINNER_GUIDE_CHARACTER):
+        # 新手提示可能叠在剧情对话上，先用可见的跳过按钮结束对话。
+        if task.appear(AutoStoryAssets.I_STORY_CHAT_SKIP):
+            task.appear_then_click(AutoStoryAssets.I_STORY_CHAT_SKIP, interval=0.8)
+            return True
+        for target in (BorrowShikigamiAssets.I_BEGINNER_GUIDE_CONTINUE,
+                       BorrowShikigamiAssets.I_SUMMON_CONTINUE):
+            if task.appear(target):
+                task.appear_then_click(target, interval=1)
+                return True
     return handle_startup_popup(task)
 
 
-class LevelingBattleMixin:
+class LevelingBattleMixin(BeginnerTutorialMixin):
     def __init__(self, config, device):
         super().__init__(config, device)
         register_beginner_battle(self)
+        register_leveling_courtyard(self)
         self.successful_battles = 0
 
     def screenshot(self):
@@ -52,14 +67,26 @@ class LevelingBattleMixin:
                 return image
 
     def run_general_battle(self, *args, **kwargs):
+        self._ubume_verified = False
         won = super().run_general_battle(*args, **kwargs)
         if not won:
             raise LevelingBattleFailed('战斗未获胜，本轮暂停等待重试')
+        if self._require_ubume and not self._ubume_verified:
+            raise LineupUnverified('本场战斗未确认待宵姑获鸟出战')
         self.successful_battles += 1
         return won
 
+    def is_in_battle(self, is_screenshot=True):
+        if is_screenshot:
+            self.screenshot()
+        return (self._tutorial_manual() or self._tutorial_auto() or self._lineup_visible()
+                or self.appear(self.O_BATTLE_AUTO)
+                or super().is_in_battle(False))
+
 
 class LevelingExperienceTask(LevelingBattleMixin, ExperienceYoukaiTask):
+    _require_ubume = True
+
     def _infer_task_category(self) -> str:
         return 'experience_youkai'
 

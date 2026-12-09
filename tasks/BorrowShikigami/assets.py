@@ -54,3 +54,172 @@ class BorrowShikigamiAssets:
 	O_ACCOUNT_LEVEL = RuleOcr(roi=(7,20,26,22), area=(7,20,26,22), mode="Single", method="Default", keyword="", name="account_level")
 	# 战斗结算左侧阴阳师等级，位于第一位角色头像右侧
 	O_ACCOUNT_RESULT_LEVEL = RuleOcr(roi=(388,347,27,28), area=(388,347,27,28), mode="Single", method="Default", keyword="", name="account_result_level")
+
+
+	# Image Rule Assets
+	# 剧情手动战斗模式按钮
+	I_TUTORIAL_MANUAL = RuleImage(roi_front=(28,641,58,47), roi_back=(0,590,132,130), threshold=0.87, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_manual.png")
+	# 首次基础术式操作提示
+	I_TUTORIAL_BASIC_PROMPT = RuleImage(roi_front=(826,363,356,107), roi_back=(779,320,480,184), threshold=0.87, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_basic_prompt.png")
+	# 首次选择技能释放目标提示
+	I_TUTORIAL_TARGET_PROMPT = RuleImage(roi_front=(542,310,401,77), roi_back=(501,271,501,145), threshold=0.86, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_target_prompt.png")
+	# 言灵守引导高亮
+	I_TUTORIAL_GUARD_GUIDE = RuleImage(roi_front=(1084,607,90,102), roi_back=(1055,586,159,134), threshold=0.94, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_guard_guide.png")
+	# 言灵守选中后晴明身上的蓝色释放标记
+	I_TUTORIAL_SELF_TARGET = RuleImage(roi_front=(451,333,52,52), roi_back=(426,302,119,112), threshold=0.65, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_self_target.png")
+	# 剧情敌方橙色可选目标
+	I_TUTORIAL_ENEMY_TARGET = RuleImage(roi_front=(762,162,38,38), roi_back=(363,43,672,385), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_enemy_target.png")
+	# 森林调查橙色目标
+	I_TUTORIAL_ENEMY_TARGET_ALT = RuleImage(roi_front=(602,182,43,47), roi_back=(352,32,779,438), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_enemy_target_alt.png")
+	# 雪女暴风雪引导高亮
+	I_TUTORIAL_SNOW_GUIDE = RuleImage(roi_front=(1077,596,95,108), roi_back=(1048,579,154,141), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_snow_guide.png")
+	# 犬神第三技能（鬼火充足时）
+	I_TUTORIAL_DOG_SKILL = RuleImage(roi_front=(1195,632,55,68), roi_back=(1173,602,105,118), threshold=0.9, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_dog_skill.png")
+	# 滑动可旋转镜头文字
+	I_TUTORIAL_ROTATE = RuleImage(roi_front=(541,406,222,36), roi_back=(468,372,385,83), threshold=0.84, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_rotate.png")
+	# 首次战斗固定庭院屋檐
+	I_TUTORIAL_FIRST_SCENE = RuleImage(roi_front=(147,38,275,83), roi_back=(111,21,352,135), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_first_scene.png")
+	# 森林调查战斗固定桥栏
+	I_TUTORIAL_FOREST_SCENE = RuleImage(roi_front=(0,71,341,66), roi_back=(0,36,395,135), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_forest_scene.png")
+	# 犬神剧情战斗屋檐
+	I_TUTORIAL_DOG_SCENE = RuleImage(roi_front=(132,28,256,58), roi_back=(90,0,352,115), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_dog_scene.png")
+	# 庭院首次召唤引导手势
+	I_SUMMON_ENTRY_GUIDE = RuleImage(roi_front=(1022,274,66,86), roi_back=(924,152,239,241), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_entry_guide.png")
+	# 神秘召唤引导手势
+	I_SUMMON_BLUE_GUIDE = RuleImage(roi_front=(621,622,58,92), roi_back=(570,545,143,175), threshold=0.81, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_blue_guide.png")
+	# 新手勾玉召唤引导箭头上半部
+	I_SUMMON_JADE_GUIDE = RuleImage(roi_front=(797,601,34,33), roi_back=(770,578,95,110), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_jade_guide.png")
+	# 普通召唤引导手势
+	I_SUMMON_NORMAL_GUIDE = RuleImage(roi_front=(482,620,51,83), roi_back=(410,545,171,175), threshold=0.81, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_normal_guide.png")
+	# 召唤教程返回引导手势
+	I_SUMMON_EXIT_GUIDE = RuleImage(roi_front=(58,43,66,100), roi_back=(11,0,171,171), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_exit_guide.png")
+	# 画符教学手势
+	I_SUMMON_DRAW_GUIDE = RuleImage(roi_front=(651,276,94,96), roi_back=(476,139,378,438), threshold=0.8, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_draw_guide.png")
+	# 勾玉画符教学手势
+	I_SUMMON_DRAW_GUIDE_ALT = RuleImage(roi_front=(604,464,77,85), roi_back=(469,139,384,444), threshold=0.8, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_draw_guide_alt.png")
+	# 初次召唤结果确定按钮
+	I_SUMMON_RESULT_CONFIRM = RuleImage(roi_front=(416,617,177,51), roi_back=(378,592,256,118), threshold=0.87, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_result_confirm.png")
+	# 首次神秘召唤骨女名称
+	I_SUMMON_RESULT_BONE = RuleImage(roi_front=(337,182,33,70), roi_back=(310,159,106,145), threshold=0.9, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_result_bone.png")
+	# 首次勾玉召唤雪女名称
+	I_SUMMON_RESULT_SNOW = RuleImage(roi_front=(337,182,33,70), roi_back=(310,159,106,145), threshold=0.9, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_result_snow.png")
+	# 普通符咒结果页的召唤次数栏
+	I_SUMMON_RESULT_NORMAL = RuleImage(roi_front=(650,553,147,30), roi_back=(640,528,167,75), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_result_normal.png")
+	# 普通符咒结果页的确定文字
+	I_SUMMON_RESULT_NORMAL_CONFIRM = RuleImage(roi_front=(479,630,60,26), roi_back=(469,605,80,71), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_result_normal_confirm.png")
+	# 首次阵容配置提示
+	I_LINEUP_ENTRY_GUIDE = RuleImage(roi_front=(267,361,211,64), roi_back=(192,299,363,160), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_entry_guide.png")
+	# 准备页面点击式神区域进行配置
+	I_LINEUP_ENTRY = RuleImage(roi_front=(493,688,299,26), roi_back=(427,662,427,58), threshold=0.87, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_entry.png")
+	# 准备鼓上的准备文字
+	I_LINEUP_READY = RuleImage(roi_front=(1135,566,94,47), roi_back=(1092,517,186,159), threshold=0.84, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ready.png")
+	# 换式神界面搜索式神栏
+	I_LINEUP_LIST = RuleImage(roi_front=(259,470,172,39), roi_back=(214,441,317,83), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_list.png")
+	# 阵容候选栏待宵姑获鸟头像
+	I_LINEUP_UBUME_CARD = RuleImage(roi_front=(282,530,77,113), roi_back=(203,487,783,190), threshold=0.86, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ubume_card.png")
+	# 已上阵待宵姑获鸟模型
+	I_LINEUP_UBUME_ACTIVE = RuleImage(roi_front=(581,319,114,143), roi_back=(394,241,497,265), threshold=0.84, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ubume_active.png")
+	# 待宵姑获鸟卡片出战交叉标记和金色覆盖
+	I_LINEUP_UBUME_ACTIVE_CARD = RuleImage(roi_front=(377,513,44,40), roi_back=(229,450,855,137), threshold=0.88, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ubume_active_card.png")
+	# 换下骨女的场上模型
+	I_LINEUP_BONE_MODEL = RuleImage(roi_front=(583,294,120,174), roi_back=(182,175,949,332), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_bone_model.png")
+	# 言灵守引导高亮另一帧
+	I_TUTORIAL_GUARD_GUIDE_ALT = RuleImage(roi_front=(1079,594,95,106), roi_back=(1055,577,166,143), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_guard_guide_alt.png")
+	# 雪女暴风雪引导高亮另一帧
+	I_TUTORIAL_SNOW_GUIDE_ALT = RuleImage(roi_front=(1077,596,95,108), roi_back=(1048,579,154,141), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_snow_guide_alt.png")
+	# 犬神剧情敌方橙色目标
+	I_TUTORIAL_ENEMY_TARGET_DOG = RuleImage(roi_front=(607,201,36,36), roi_back=(393,97,455,331), threshold=0.84, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_enemy_target_dog.png")
+	# 冰冻敌人的橙色目标
+	I_TUTORIAL_ENEMY_TARGET_FROZEN = RuleImage(roi_front=(815,166,32,34), roi_back=(524,80,538,255), threshold=0.84, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_enemy_target_frozen.png")
+	# 鬼火定义教学说明
+	I_TUTORIAL_FIRE_INTRO = RuleImage(roi_front=(269,403,412,113), roi_back=(234,359,786,248), threshold=0.86, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_fire_intro.png")
+	# 鬼火条教学说明
+	I_TUTORIAL_FIRE_REFILL = RuleImage(roi_front=(537,459,463,110), roi_back=(483,400,559,200), threshold=0.86, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_fire_refill.png")
+	# 技能鬼火消耗教学说明
+	I_TUTORIAL_FIRE_COST = RuleImage(roi_front=(854,393,389,103), roi_back=(807,359,469,172), threshold=0.86, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_fire_cost.png")
+	# 首次可自动战斗的纸伞场景
+	I_TUTORIAL_AUTO_UNLOCK = RuleImage(roi_front=(0,0,483,150), roi_back=(0,0,619,193), threshold=0.88, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_auto_unlock.png")
+	# 庭院首次召唤引导手势另一帧
+	I_SUMMON_ENTRY_GUIDE_ALT = RuleImage(roi_front=(1022,274,66,86), roi_back=(924,152,239,241), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_entry_guide_alt.png")
+	# 召唤返回后森林调查的引导手势
+	I_SUMMON_STORY_GUIDE = RuleImage(roi_front=(421,400,70,90), roi_back=(276,255,338,303), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_story_guide.png")
+	# 召唤返回引导手势另一帧
+	I_SUMMON_EXIT_GUIDE_ALT = RuleImage(roi_front=(61,58,76,119), roi_back=(0,0,186,200), threshold=0.79, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_exit_guide_alt.png")
+	# 普通召唤引导手势另一帧
+	I_SUMMON_NORMAL_GUIDE_ALT = RuleImage(roi_front=(473,621,59,81), roi_back=(400,552,179,168), threshold=0.8, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_normal_guide_alt.png")
+	# 已上阵待宵姑获鸟模型另一帧
+	I_LINEUP_UBUME_MODEL_ALT = RuleImage(roi_front=(575,321,121,143), roi_back=(394,241,497,265), threshold=0.84, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ubume_model_alt.png")
+	# 言灵守蓝色释放标记的动画变体
+	I_TUTORIAL_SELF_TARGET_ALT = RuleImage(roi_front=(451,333,52,52), roi_back=(426,302,119,112), threshold=0.77, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_self_target_alt.png")
+	# 森林调查最后一只敌方目标圆环
+	I_TUTORIAL_ENEMY_TARGET_LAST = RuleImage(roi_front=(812,163,40,41), roi_back=(517,83,538,265), threshold=0.84, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_enemy_target_last.png")
+	# 森林调查敌方目标圆环另一帧
+	I_TUTORIAL_ENEMY_TARGET_LAST_ALT = RuleImage(roi_front=(817,163,40,39), roi_back=(517,83,538,265), threshold=0.84, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_enemy_target_last_alt.png")
+	# 犬神教程目标圆环
+	I_TUTORIAL_ENEMY_TARGET_DOG_ALT = RuleImage(roi_front=(608,200,40,43), roi_back=(393,97,455,331), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_enemy_target_dog_alt.png")
+	# 首战后段敌方橙色目标标记
+	I_TUTORIAL_ENEMY_TARGET_FIRST_ALT = RuleImage(roi_front=(774,171,36,32), roi_back=(483,65,538,326), threshold=0.85, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_enemy_target_first_alt.png")
+	# 召唤小白对话点击任意位置继续
+	I_SUMMON_CONTINUE = RuleImage(roi_front=(545,465,183,25), roi_back=(483,441,324,73), threshold=0.82, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_continue.png")
+	# 召唤界面标题
+	I_SUMMON_LOBBY_TITLE = RuleImage(roi_front=(160,10,69,37), roi_back=(141,0,131,76), threshold=0.86, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_lobby_title.png")
+	# 神秘召唤已耗尽首张蓝票
+	I_SUMMON_RESULT_BLUE_SPENT = RuleImage(roi_front=(759,567,90,39), roi_back=(676,538,237,79), threshold=0.88, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_result_blue_spent.png")
+	# 勾玉召唤已耗尽首100勾玉
+	I_SUMMON_RESULT_JADE_SPENT = RuleImage(roi_front=(756,570,109,34), roi_back=(676,538,237,79), threshold=0.88, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_result_jade_spent.png")
+	# 准备鼓左侧轮廓（避开鼠标）
+	I_LINEUP_READY_ALT = RuleImage(roi_front=(1099,546,39,105), roi_back=(1066,506,110,174), threshold=0.87, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ready_alt.png")
+	# 开战后的待宵姑获鸟出战头像
+	I_LINEUP_UBUME_BATTLE_PORTRAIT = RuleImage(roi_front=(1006,640,40,37), roi_back=(851,607,414,108), threshold=0.89, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ubume_battle_portrait.png")
+	# 开战后的待宵姑获鸟出战头像另一帧
+	I_LINEUP_UBUME_BATTLE_PORTRAIT_ALT = RuleImage(roi_front=(1006,641,40,37), roi_back=(851,607,414,108), threshold=0.89, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ubume_battle_portrait_alt.png")
+	# 战斗自动按钮
+	I_TUTORIAL_AUTO = RuleImage(roi_front=(32,640,51,41), roi_back=(0,583,135,135), threshold=0.86, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_auto.png")
+	# 犬神剧情晴明基础术式选中状态
+	I_TUTORIAL_BIND_BASIC_SELECTED = RuleImage(roi_front=(972,628,72,68), roi_back=(945,600,124,119), threshold=0.91, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_bind_basic_selected.png")
+	# 犬神剧情晴明言灵缚技能图标
+	I_TUTORIAL_BIND_AVAILABLE = RuleImage(roi_front=(1098,619,57,50), roi_back=(1073,586,116,110), threshold=0.9, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_bind_available.png")
+	# 首战言灵守技能图案
+	I_TUTORIAL_GUARD_ICON = RuleImage(roi_front=(1099,644,43,40), roi_back=(1084,621,88,77), threshold=0.82, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_guard_icon.png")
+	# 敌方可选目标橙色圆环中心
+	I_TUTORIAL_TARGET_RING = RuleImage(roi_front=(815,167,32,32), roi_back=(372,76,683,310), threshold=0.82, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_target_ring.png")
+	# 冰冻敌方可选目标圆环中心
+	I_TUTORIAL_TARGET_RING_FROZEN = RuleImage(roi_front=(821,167,33,32), roi_back=(372,76,683,310), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_target_ring_frozen.png")
+	# 受缚状态敌方目标圆环中心
+	I_TUTORIAL_TARGET_RING_BOSS = RuleImage(roi_front=(608,199,32,33), roi_back=(372,76,683,310), threshold=0.83, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_target_ring_boss.png")
+	# 画符教学动画蓝色手套特征
+	I_SUMMON_DRAW_GLOVE = RuleImage(roi_front=(603,343,47,55), roi_back=(455,241,476,352), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_draw_glove.png")
+	# 画符教学动画蓝色手套特征另一帧
+	I_SUMMON_DRAW_GLOVE_ALT = RuleImage(roi_front=(786,341,48,54), roi_back=(455,241,476,352), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_draw_glove_alt.png")
+	# 画符输入区域发光左上角框
+	I_SUMMON_DRAW_BRACKET = RuleImage(roi_front=(377,84,80,90), roi_back=(345,58,138,154), threshold=0.87, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_draw_bracket.png")
+	# 庭院重进后森林调查的无鼠标遮挡引导箭头
+	I_SUMMON_STORY_GUIDE_ALT = RuleImage(roi_front=(410,369,58,105), roi_back=(303,272,241,280), threshold=0.8, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_story_guide_alt.png")
+	# 森林调查实机敌方橙色选择标记
+	I_TUTORIAL_TARGET_RING_FOREST_LIVE = RuleImage(roi_front=(815,160,50,50), roi_back=(795,145,193,170), threshold=0.71, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_target_ring_forest_live.png")
+	# 犬神剧情首领身上的橙色目标标记
+	I_TUTORIAL_TARGET_RING_DOG_LIVE = RuleImage(roi_front=(619,214,22,18), roi_back=(595,189,68,65), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_target_ring_dog_live.png")
+	# 待宵姑获鸟上阵时的斗笠与面部
+	I_LINEUP_UBUME_HAT = RuleImage(roi_front=(582,282,104,108), roi_back=(538,258,215,190), threshold=0.8, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ubume_hat.png")
+	# 经验妖怪战斗中五人阵容的待宵姑获鸟头像
+	I_LINEUP_UBUME_BATTLE_PORTRAIT_EXP = RuleImage(roi_front=(702,629,39,42), roi_back=(650,602,617,91), threshold=0.86, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ubume_battle_portrait_exp.png")
+	# 庭院移动后新手特权入口
+	I_BEGINNER_ENTRANCE_ALT = RuleImage(roi_front=(328,455,55,62), roi_back=(125,240,380,290), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_beginner_entrance_alt.png")
+	# 经验妖怪准备态的待宵姑获鸟背影和斗笠
+	I_LINEUP_UBUME_EXP_FIELD = RuleImage(roi_front=(421,407,91,84), roi_back=(349,298,225,263), threshold=0.67, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_ubume_exp_field.png")
+	# 首次召唤符纸顶部普通符咒剩余一张
+	I_SUMMON_DRAW_NORMAL_TICKET_ONE = RuleImage(roi_front=(611,13,25,29), roi_back=(605,8,37,39), threshold=0.76, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_draw_normal_ticket_one.png")
+	# 首次神秘召唤符纸顶部神秘符咒剩余一张
+	I_SUMMON_DRAW_BLUE_TICKET_ONE = RuleImage(roi_front=(814,11,16,34), roi_back=(808,6,28,44), threshold=0.87, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_draw_blue_ticket_one.png")
+	# 首次勾玉召唤符纸顶部神秘符咒为零
+	I_SUMMON_DRAW_BLUE_TICKET_ZERO = RuleImage(roi_front=(810,12,21,29), roi_back=(804,7,33,39), threshold=0.88, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_draw_blue_ticket_zero.png")
+	# 首次召唤符纸顶部勾玉正好一百
+	I_SUMMON_DRAW_JADE_ONE_HUNDRED = RuleImage(roi_front=(981,12,43,31), roi_back=(975,7,55,41), threshold=0.8, method="Template matching", file="./tasks/BorrowShikigami/res/res_summon_draw_jade_one_hundred.png")
+	# 犬神剧情首领身上的橙色目标标记
+	I_TUTORIAL_TARGET_RING_DOG_ALT_LIVE = RuleImage(roi_front=(619,214,22,18), roi_back=(595,189,68,65), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_target_ring_dog_alt_live.png")
+	# 新手战斗倍率×1
+	I_TUTORIAL_SPEED_1 = RuleImage(roi_front=(111,603,26,22), roi_back=(85,587,74,63), threshold=0.8, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_speed_1.png")
+	# 新手战斗倍率×2
+	I_TUTORIAL_SPEED_2 = RuleImage(roi_front=(111,603,26,22), roi_back=(85,587,74,63), threshold=0.8, method="Template matching", file="./tasks/BorrowShikigami/res/res_tutorial_speed_2.png")
+	# 配置式神时右侧槽位的骨女
+	I_LINEUP_BONE_MODEL_RIGHT = RuleImage(roi_front=(965,297,111,169), roi_back=(857,240,274,265), threshold=0.78, method="Template matching", file="./tasks/BorrowShikigami/res/res_lineup_bone_model_right.png")

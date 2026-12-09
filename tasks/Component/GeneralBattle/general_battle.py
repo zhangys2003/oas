@@ -794,6 +794,9 @@ class GeneralBattle(GeneralBuff, GeneralBattleAssets):
             page_reward: self._handle_reward,
         }
 
+    def _battle_screenshot_interval(self):
+        return 'combat'
+
     def run_general_battle(
         self,
         config: GeneralBattleConfig = None,
@@ -845,7 +848,9 @@ class GeneralBattle(GeneralBuff, GeneralBattleAssets):
                     if handle is None:
                         action = self._handle_missing_battle_page(context, config, resolved_exit_matcher)
                     else:
-                        self.device.screenshot_interval_set('combat' if page == page_battle else None)
+                        self.device.screenshot_interval_set(
+                            self._battle_screenshot_interval() if page == page_battle else None,
+                        )
                         action = handle(context, config)
                 resolved = self._resolve_action(action, context)
                 if resolved is not None:

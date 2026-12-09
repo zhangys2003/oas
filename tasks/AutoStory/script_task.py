@@ -106,14 +106,16 @@ class ScriptTask(GeneralBattle, GameUi, AutoStoryAssets):
         self.set_next_run('AutoStory', finish=True, success=success)
         raise TaskEnd
 
-    def run_story(self) -> bool:
+    def run_story(self, entry_timeout: float = 0) -> bool:
         self._story_monitor_enabled = False
-        self.screenshot()
-        if not (self.appear(self.I_STORY_BACK)
-                or self.appear(self.I_STORY_CHAT_1)
-                or self.appear(self.I_STORY_CHAT_RIGHT_EDGE)):
-            logger.info('未识别到剧情返回标志或对话入口，跳过自动剧情')
-            return False
+        entry_deadline = time.monotonic() + entry_timeout
+        while True:
+            self.screenshot()
+            if self._story_entry_visible():
+                break
+            if time.monotonic() >= entry_deadline:
+                logger.info('未识别到剧情返回标志或对话入口，跳过自动剧情')
+                return False
         self._story_last_check = time.monotonic()
         self._story_courtyard_frames = 0
         self._reset_story_idle()
@@ -130,6 +132,11 @@ class ScriptTask(GeneralBattle, GameUi, AutoStoryAssets):
             return True
         finally:
             self._story_monitor_enabled = False
+
+    def _story_entry_visible(self) -> bool:
+        return (self.appear(self.I_STORY_BACK)
+                or self.appear(self.I_STORY_CHAT_1)
+                or self.appear(self.I_STORY_CHAT_RIGHT_EDGE))
 
     def _handle_story_video(self) -> bool:
         # 视频确认和跳过均全局检测，确认优先。
