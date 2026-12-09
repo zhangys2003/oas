@@ -200,7 +200,7 @@ class WindowsMemory:
 
 def read_game_memory(pid, runtime=None, account_hint=None, *, selected_only=False, fragment_ids=None,
                      cached_only=False, timeout=55):
-    from module.scrolls.live_objects import GuestObjects, read_live_snapshot
+    from module.scrolls.live_objects import GuestObjects, guest_ranges, read_live_snapshot
     from module.logger import logger
 
     if selected_only and (not runtime or not account_hint or not account_hint.get('user_id') or not fragment_ids):
@@ -211,9 +211,13 @@ def read_game_memory(pid, runtime=None, account_hint=None, *, selected_only=Fals
     process_key = (pid, psutil.Process(pid).create_time(), runtime) if runtime else None
     memory = WindowsMemory(pid)
     try:
+        # A VM larger than ~3.5 GiB keeps part of its RAM above 4 GiB, so each
+        # block needs its own guest base instead of one contiguous block.
+        ranges = guest_ranges(memory)
         if process_key and account_hint and account_hint.get('user_id'):
             cache_key = process_key + (account_hint['uid'], account_hint['user_id'], account_hint.get('serverid'))
-            live = read_live_snapshot(memory, [], account_hint, deadline, cache_key, fragment_ids=fragment_ids)
+            live = read_live_snapshot(memory, [], account_hint, deadline, cache_key, fragment_ids=fragment_ids,
+                                      ranges=ranges)
             if live is not None:
                 logger.info(f'绘卷内存查询 直接读取已校验对象 耗时={time.monotonic() - started:.3f}s')
                 return dict(account_hint), live
@@ -240,7 +244,7 @@ def read_game_memory(pid, runtime=None, account_hint=None, *, selected_only=Fals
                     if at < 0:
                         break
                     cursor = at + 1
-                    physical = GuestObjects.physical_base + offset - len(tail) + at
+                    physical = offset - len(tail) + at
                     anchor = ((base, size), physical)
                     if anchor not in anchors:
                         anchors.append(anchor)
@@ -253,7 +257,8 @@ def read_game_memory(pid, runtime=None, account_hint=None, *, selected_only=Fals
         cache_key = None
         if account and process_key:
             cache_key = process_key + (account['uid'], account.get('user_id'), account.get('serverid'))
-        live = read_live_snapshot(memory, anchors[:8], account, deadline, cache_key, fragment_ids=fragment_ids)
+        live = read_live_snapshot(memory, anchors[:8], account, deadline, cache_key, fragment_ids=fragment_ids,
+                                  ranges=ranges)
         finished = time.monotonic()
         scan_stage = '扫描锚点' if selected_only else '扫描授权'
         logger.info(f'绘卷内存查询 {scan_stage}={scanned_at - started:.3f}s '

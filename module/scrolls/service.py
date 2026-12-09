@@ -147,18 +147,24 @@ def select_account(name, identifier):
 
 def _memory_result(snapshot, identity, activity):
     rows = progress_rows(snapshot, activity)
+    rankings = snapshot.get('_rankings') or {}
     for row in rows:
-        rank = snapshot.get('_rankings', {}).get(row['painting_id'])
+        rank = rankings.get(row['painting_id'])
         if rank:
             row.update({key: rank[key] for key in ('rank_20_score', 'rank_100_score', 'rankings',
                         'rank_source', 'rank_queried_at') if key in rank})
+    warnings = ['显示游戏已接收的缓存，读取时间表示本次内存取样时间，服务器更新取决于游戏自身刷新。']
+    missing = [str(row['scroll']) for row in rows
+               if row.get('rank_20_score') is None or row.get('rank_100_score') is None]
+    if missing:
+        warnings.append(f'游戏只缓存最近打开的那一卷排行榜，第 {"、".join(missing)} 卷前20/前100暂缺：'
+                        '在游戏里依次打开各卷排行榜可逐卷补全，或关闭游戏后查询一次取全 6 卷。')
     return {
         'identity': identity, 'source': 'game_memory', 'freshness': 'client_cache',
         'queried_at': now_string(), 'scrolls': rows,
         'inventory': fragment_counts(snapshot.get('_currency'), activity.fragment_ids),
         'activity': activity.metadata(),
-        'warnings': ['显示游戏已接收的缓存，读取时间表示本次内存取样时间，服务器更新取决于游戏自身刷新。',
-                     '本次内存读取未取得排行榜，前20和前100分数暂缺。'],
+        'warnings': warnings,
     }
 
 
@@ -275,8 +281,7 @@ def _query_selected(name, settings, store, identifier, activity):
 
 def _supplement_rankings(name, selected, result, activity):
     """Use an imported, same-server offline account without replacing inventory."""
-    if all(row.get('rank_source') == 'game_cache'
-           and row.get('rank_20_score') is not None and row.get('rank_100_score') is not None
+    if all(row.get('rank_20_score') is not None and row.get('rank_100_score') is not None
            for row in result['scrolls']):
         return result
     catalog = CredentialCatalog().read()
@@ -316,7 +321,8 @@ def _supplement_rankings(name, selected, result, activity):
             # A slow/expired credential must not trigger a chain of logins.
             if attempted:
                 break
-    result.setdefault('warnings', []).append('暂无可用的同服离线号刷新排行，已有排名保留原采集时间。')
+    result.setdefault('warnings', []).append(
+        '没有同区服的其他网易账号可补全排行：可在游戏里逐卷打开排行榜，或关闭游戏后查询一次取全 6 卷。')
     return result
 
 

@@ -32,14 +32,23 @@ def _candidate(row, captured_at, source):
     if not isinstance(rankings, list) or len(rankings) > 100:
         return None
     scores = []
-    for index, entry in enumerate(rankings, 1):
-        if not isinstance(entry, dict) or entry.get('rank') != index:
+    ranks = []
+    for entry in rankings:
+        if not isinstance(entry, dict):
+            return None
+        rank = entry.get('rank')
+        if type(rank) is not int or rank <= 0:
             return None
         score = entry.get('score')
         if type(score) not in (int, float) or not math.isfinite(score) or score < 0:
             return None
+        ranks.append(rank)
         scores.append(score)
-    if scores != sorted(scores, reverse=True):
+    # Ties in the drawing ranking repeat a position and skip the next ones, so
+    # the stored positions are only required to be ordered, not consecutive.
+    if any(first > second for first, second in zip(ranks, ranks[1:])):
+        return None
+    if any(first < second for first, second in zip(scores, scores[1:])):
         return None
     for position, value in zip((20, 100), values):
         if rankings and value is not None and (len(scores) < position or scores[position - 1] != value):
@@ -109,5 +118,5 @@ def enrich_rankings(result, activity):
     if all(row.get('rank_20_score') is not None and row.get('rank_100_score') is not None
            for row in result.get('scrolls', [])):
         result['warnings'] = [warning for warning in result.get('warnings', [])
-                              if '本次内存读取未取得排行榜' not in warning]
+                              if '前20/前100暂缺' not in warning]
     return result

@@ -33,7 +33,27 @@ def _location_path(key):
     return storage.ROOT / 'live-locations' / (digest + '.json')
 
 
-def _load_location(key, memory):
+def guest_ranges(memory):
+    """Map every host RAM region to the guest physical base MuMu gives it.
+
+    A VM above ~3.5 GiB has its RAM split: the main block starts at 2 MiB and
+    the remainder continues above 4 GiB. Assuming one contiguous block makes
+    every address in the second block wrong, so the two are kept apart and
+    later confirmed by walking a live anchor.
+    """
+    regions = sorted(memory.regions, key=lambda item: -item[1])
+    ranges = []
+    high = 1 << 32
+    for index, (host, size) in enumerate(regions):
+        base = GuestObjects.physical_base if index == 0 else high
+        ranges.append((base, host, size))
+        if index:
+            high += size
+    low = getattr(memory, 'low_regions', ())
+    return tuple(ranges + list(low if isinstance(low, (list, tuple)) else ()))
+
+
+def _load_location(key, memory, ranges=None):
     if key is None or memory is None:
         return None
     try:
@@ -46,7 +66,8 @@ def _load_location(key, memory):
         region, root, manager = value['location']
         base, size = region
         low = getattr(memory, 'low_regions', ())
-        ranges = [(GuestObjects.physical_base, base, size), *(low if isinstance(low, (list, tuple)) else ())]
+        if ranges is None:
+            ranges = [(GuestObjects.physical_base, base, size), *(low if isinstance(low, (list, tuple)) else ())]
         if (value.get('version') != 1 or any(type(item) is not int for item in (base, size, root, manager))
                 or tuple(region) not in memory.regions or root % 4096
                 or not any(start <= root <= start + length - 4096 for start, _, length in ranges)
@@ -81,11 +102,14 @@ class GuestObjects:
     page_mask = 0x000ffffffffff000
     manager_name = b'HuiJuanInfoMgr\0'
 
-    def __init__(self, memory, region, deadline):
+    def __init__(self, memory, region, deadline, ranges=None):
         self.memory = memory
         self.host_base, self.ram_size = region
         low = getattr(memory, 'low_regions', ())
         self.low_regions = tuple(low) if isinstance(low, (list, tuple)) else ()
+        # Every RAM block must be addressable: page tables and Python objects of
+        # one process routinely live in different blocks of a large VM.
+        self.ranges = tuple(ranges) if ranges else None
         self.deadline = deadline
         self.root = None
         self.table_pages = {}
@@ -106,6 +130,8 @@ class GuestObjects:
         raise ValueError('Guest address outside supported RAM')
 
     def ram_ranges(self):
+        if self.ranges:
+            return list(self.ranges)
         return [(self.physical_base, self.host_base, self.ram_size), *self.low_regions]
 
     def ram_chunks(self):
@@ -433,29 +459,34 @@ class GuestObjects:
             if self.typename(address) != 'list' or self.pointer(address + 16) != 100:
                 return {}
             items = self.pointer(address + 24)
-            def cutoffs():
-                scores = []
-                for index in (0, 19, 99):
-                    entry = self.dictionary(self.pointer(items + index * 8))
-                    if self.object(entry['rank']) != index + 1:
-                        raise ValueError('Rank cache does not contain the first page')
+            def page():
+                """Read the whole cached page: tied ranks make the position skip."""
+                rows = []
+                for index in range(100):
+                    entry = self.dictionary(self.pointer(items + index * 8), wanted=('rank', 'score'))
+                    rank = self.object(entry['rank'])
+                    if type(rank) is not int or rank <= 0:
+                        raise ValueError('Invalid cached ranking position')
                     score = self.object(entry['score'])
                     if type(score) not in (int, float) or not math.isfinite(score) or score < 0:
                         raise ValueError('Invalid cached ranking score')
-                    scores.append(score)
-                if scores != sorted(scores, reverse=True):
+                    rows.append((rank, score))
+                if any(first[0] > second[0] for first, second in zip(rows, rows[1:])):
+                    raise ValueError('Invalid cached ranking positions')
+                if any(first[1] < second[1] for first, second in zip(rows, rows[1:])):
                     raise ValueError('Invalid cached ranking order')
-                return scores
-            scores = cutoffs()
+                return rows
+            rows = page()
             self.data_pages.clear()
             self.table_pages.clear()
             current = self.instance_fields(manager, manager_type)
             if (current.get('rankInfo') != address or self.pointer(address + 24) != items
                     or self.object(current['oldRankListParam']) != service
-                    or self.object(current['refreshRankTime']) != captured or cutoffs() != scores):
+                    or self.object(current['refreshRankTime']) != captured or page() != rows):
                 return {}
-            return {service[4:]: {'rank_20_score': scores[1], 'rank_100_score': scores[2],
-                    'rankings': [], 'rank_source': 'game_cache',
+            return {service[4:]: {'rank_20_score': rows[19][1], 'rank_100_score': rows[99][1],
+                    'rankings': [{'rank': position, 'score': score} for position, score in rows],
+                    'rank_source': 'game_cache',
                     'rank_queried_at': datetime.fromtimestamp(captured, timezone.utc).isoformat(timespec='seconds')}}
         except (ValueError, KeyError, TypeError, UnicodeError, struct.error, OverflowError):
             return {}
@@ -467,19 +498,77 @@ class GuestObjects:
         return self.entries(self.pointer(instance_type + 880), self.pointer(instance - 32))
 
 
-def read_live_snapshot(memory, anchors, account, deadline, cache_key=None, *, fragment_ids=None):
+def _anchor_matches(guest, target):
+    """A page-table root is usable only when it reads the class name back."""
+    try:
+        roots = guest.roots(target)
+    except (ValueError, UnicodeError, struct.error):
+        return False
+    for root, name_address in roots:
+        guest.root = root
+        guest.data_pages.clear()
+        guest.table_pages.clear()
+        try:
+            if guest.read(name_address, len(guest.manager_name)) == guest.manager_name:
+                return True
+        except (ValueError, UnicodeError, struct.error):
+            continue
+    return False
+
+
+def _base_candidates(ranges, index):
+    """Bases worth trying for one block: MuMu, the 4 GiB split, and contiguous RAM."""
+    options = [GuestObjects.physical_base]
+    if index:
+        previous = ranges[index - 1]
+        options += [1 << 32, previous[0] + previous[2]]
+    return options + [0, 1 << 20]
+
+
+def _resolve_bases(memory, anchors, ranges, deadline):
+    """Confirm each RAM block's guest base, since large VMs split RAM above 4 GiB.
+
+    The pointer index is built once and shared, because it only depends on the
+    bytes in RAM; a wrong base merely fails to read the class name back.
+    """
+    probe = GuestObjects(memory, ranges[0][1:], deadline, ranges=ranges)
+    probe.index_page_entries()
+    index_of = {host: index for index, (_, host, _) in enumerate(ranges)}
+    for region, offset in anchors:
+        index = index_of.get(region[0])
+        if index is None or _anchor_matches(probe, ranges[index][0] + offset):
+            continue
+        for candidate in _base_candidates(ranges, index):
+            if candidate == ranges[index][0]:
+                continue
+            trial = ranges[:index] + ((candidate, *ranges[index][1:]),) + ranges[index + 1:]
+            probe.ranges = trial
+            if _anchor_matches(probe, candidate + offset):
+                ranges = trial
+                index_of = {host: position for position, (_, host, _) in enumerate(ranges)}
+                break
+        probe.ranges = ranges
+    probe.root = None
+    probe.data_pages.clear()
+    probe.table_pages.clear()
+    return probe, ranges
+
+
+def read_live_snapshot(memory, anchors, account, deadline, cache_key=None, *, fragment_ids=None, ranges=None):
     """Validate cached locations or discover a unique, role-bound result."""
     if not account or not account.get('user_id'):
         return None
+    ranges = tuple(ranges) if ranges else guest_ranges(memory)
+
     def snapshot(guest, manager_type):
         if fragment_ids is None:
             return guest.snapshot(manager_type, account['user_id'], account['serverid'])
         return guest.snapshot(manager_type, account['user_id'], account['serverid'], fragment_ids=fragment_ids)
 
-    cached = (_locations.get(cache_key) or _load_location(cache_key, memory)) if cache_key is not None else None
+    cached = (_locations.get(cache_key) or _load_location(cache_key, memory, ranges)) if cache_key is not None else None
     if cached:
         region, root, manager_type = cached
-        guest = GuestObjects(memory, region, deadline)
+        guest = GuestObjects(memory, region, deadline, ranges=ranges)
         guest.root = root
         try:
             result = snapshot(guest, manager_type)
@@ -513,17 +602,21 @@ def read_live_snapshot(memory, anchors, account, deadline, cache_key=None, *, fr
                     raise
                 except (ValueError, KeyError, TypeError, UnicodeError, struct.error) as error:
                     raise LiveCacheUnavailable('Live drawing data is not ready') from error
+    guest = None
+    if anchors:
+        guest, ranges = _resolve_bases(memory, [(tuple(region), offset) for region, offset in anchors],
+                                       ranges, deadline)
+    bases = {host: base for base, host, size in ranges}
     results = []
     locations = []
-    guests = {}
     searches = {}
     role_mismatch = False
     identified = []
-    for region, address in anchors:
+    for region, offset in anchors:
         region = tuple(region)
-        if region not in guests:
-            guests[region] = GuestObjects(memory, region, deadline)
-        guest = guests[region]
+        if guest is None or region[0] not in bases:
+            continue
+        address = bases[region[0]] + offset
         for root, name_address in guest.roots(address):
             guest.root = root
             guest.data_pages.clear()
