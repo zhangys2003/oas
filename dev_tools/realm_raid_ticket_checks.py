@@ -83,9 +83,10 @@ class ExplorationTicketChecks(unittest.TestCase):
                 with self.subTest(page=page.name, current=current, total=total):
                     task = object.__new__(BaseExploration)
                     task.device = SimpleNamespace(image=object())
-                    task.O_REALM_RAID_NUMBER_META = SimpleNamespace(ocr_digit_counter=Mock(
+                    task._ticket_ocr_debug_capture = Mock()
+                    task.O_REALM_RAID_NUMBER = SimpleNamespace(ocr_digit_counter=Mock(
                         return_value=(current, total - current, total)))
-                    task.O_REALM_RAID_NUMBER1_META = SimpleNamespace(ocr_digit_counter=Mock(
+                    task.O_REALM_RAID_NUMBER1 = SimpleNamespace(ocr_digit_counter=Mock(
                         return_value=(current, total - current, total)))
                     task.goto_page = Mock()
                     task.set_next_run = Mock()
@@ -97,8 +98,8 @@ class ExplorationTicketChecks(unittest.TestCase):
                         task.activate_realm_raid(scrolls, exploration, page)
                         task.goto_page.assert_not_called()
                         task.set_next_run.assert_not_called()
-                    rule = task.O_REALM_RAID_NUMBER1_META if page == pages.page_exp_entrance \
-                        else task.O_REALM_RAID_NUMBER_META
+                    rule = task.O_REALM_RAID_NUMBER1 if page == pages.page_exp_entrance \
+                        else task.O_REALM_RAID_NUMBER
                     rule.ocr_digit_counter.assert_called_once_with(task.device.image)
 
 

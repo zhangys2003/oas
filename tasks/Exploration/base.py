@@ -13,6 +13,7 @@ from tasks.Component.GeneralRoom.general_room import GeneralRoom
 from tasks.Component.GeneralInvite.general_invite import GeneralInvite
 from tasks.Component.ReplaceShikigami.replace_shikigami import ReplaceShikigami
 from tasks.Exploration.assets import ExplorationAssets
+from tasks.Exploration.ticket_ocr_debug import TicketOcrDebugCapture
 from tasks.Exploration.config import ChooseRarity, UpType, ExplorationLevel, AutoRotate, UserStatus, Exploration
 from tasks.Component.GeneralBattle.general_battle import GeneralBattle, ExitMatcher, BattleContext, BattleAction
 from tasks.GameUi.game_ui import GameUi
@@ -257,12 +258,20 @@ class BaseExploration(GameUi, GeneralBattle, GeneralRoom, GeneralInvite, Replace
         if not con_scrolls.scrolls_enable or current_page is None or \
                 current_page not in (pages.page_exploration, pages.page_exp_entrance):
             return
+        if not hasattr(self, '_ticket_ocr_debug_capture'):
+            self._ticket_ocr_debug_capture = TicketOcrDebugCapture()
+        self._ticket_ocr_debug_capture.remember(self.device.image)
+        self._ticket_ocr_debug_capture.fill_before(self.screenshot)
         if current_page == pages.page_exp_entrance:
             cu, res, total = self.O_REALM_RAID_NUMBER1.ocr_digit_counter(self.device.image)
         else:
             cu, res, total = self.O_REALM_RAID_NUMBER.ocr_digit_counter(self.device.image)
         if not 0 <= cu <= total == 30:
             logger.warning(f'突破券 OCR 读数无效({cu}/{total})，有效范围为0至30张，忽略本次检测')
+            after_frames = self._ticket_ocr_debug_capture.capture_after(self.screenshot)
+            self._ticket_ocr_debug_capture.save_anomaly(
+                cu, total, current_page.name, after_frames
+            )
             return
         # 判断突破票数量
         if cu < con_scrolls.scrolls_threshold:

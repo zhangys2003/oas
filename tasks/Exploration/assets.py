@@ -137,7 +137,7 @@ class ExplorationAssets:
 	# 探索右上角 突破卷的数量
 	O_REALM_RAID_NUMBER = RuleOcr(roi=(739,11,78,37), area=(739,11,78,37), mode="DigitCounter", method="Default", keyword="", name="realm_raid_number")
 	# （点出困难28时候）探索右上角 突破卷的数量
-	O_REALM_RAID_NUMBER1 = RuleOcr(roi=(936,10,82,36), area=(936,10,82,36), mode="DigitCounter", method="Default", keyword="", name="realm_raid_number1")
+	O_REALM_RAID_NUMBER1 = RuleOcr(roi=(923,10,78,36), area=(923,10,78,36), mode="DigitCounter", method="Default", keyword="", name="realm_raid_number1")
 	# 探索右上角 突破卷的数量 超鬼王时期
 	O_REALM_RAID_NUMBER_META = RuleOcr(roi=(547,12,78,37), area=(547,12,78,37), mode="DigitCounter", method="Default", keyword="", name="realm_raid_number_meta")
 	# （点出困难28时候）探索右上角 突破卷的数量 超鬼王时期
