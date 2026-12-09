@@ -7,6 +7,10 @@ from tasks.GameUi.assets import GameUiAssets
 from tasks.GlobalGame.assets import GlobalGameAssets
 
 
+class DraftDuelExitCancelled(Exception):
+    """Exit confirmation was canceled; keep the game in the DraftDuel lobby."""
+
+
 def leave_draft_duel(task):
     timer = Timer(30).start()
     while not timer.reached():
@@ -14,13 +18,21 @@ def leave_draft_duel(task):
         task.screenshot()
         if task.appear(GameUiAssets.I_CHECK_TOWN):
             return True
-        if task.appear(DraftDuelAssets.I_EXIT):
-            task.appear_then_click(DraftDuelAssets.I_EXIT, interval=1)
-        elif any(task.appear(rule) for rule in (
-                DraftDuelAssets.I_EXIT_CANCEL, DraftDuelAssets.I_EXIT_MOMENT)):
-            # 弹窗尚未完整出现时等待，不能继续点击背景中的黄色返回。
-            pass
-        elif any(task.appear(rule) for rule in (
+        if any(task.appear(rule) for rule in (
+                DraftDuelAssets.I_EXIT_CANCEL,
+                DraftDuelAssets.I_EXIT,
+                DraftDuelAssets.I_EXIT_MOMENT)):
+            if task.appear(DraftDuelAssets.I_EXIT_CANCEL):
+                task.appear_then_click(DraftDuelAssets.I_EXIT_CANCEL, interval=1)
+            else:
+                x, y, width, height = DraftDuelAssets.I_EXIT_CANCEL.roi_front
+                task.device.click(
+                    x + width // 2,
+                    y + height // 2,
+                    control_name='DRAFT_DUEL_EXIT_CANCEL_FALLBACK',
+                )
+            raise DraftDuelExitCancelled('DraftDuel exit canceled; stay in lobby')
+        if any(task.appear(rule) for rule in (
                 DraftDuelAssets.I_WIN_1, DraftDuelAssets.I_WIN_2,
                 DraftDuelAssets.I_LOSS_2, DraftDuelAssets.I_SETTLEMENT_0_4,
                 DraftDuelAssets.I_SGARED_ENDING_01, DraftDuelAssets.I_REWARD,

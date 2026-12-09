@@ -242,7 +242,7 @@ page_town.connect(page_hunt_kirin, GameUiAssets.I_TOWN_GOTO_HUNT, key="page_town
 page_draft_duel = Page(any_of(GameUiAssets.I_CHECK_DRAFT_DUEL, DraftDuelAssets.I_LOBBY_TITLE), category="global")
 page_draft_duel.connect(page_town, leave_draft_duel, key="page_draft_duel->page_town")
 page_draft_duel_exit = Page(
-    all_of(DraftDuelAssets.I_EXIT, DraftDuelAssets.I_EXIT_CANCEL, DraftDuelAssets.I_EXIT_MOMENT),
+    any_of(DraftDuelAssets.I_EXIT, DraftDuelAssets.I_EXIT_CANCEL, DraftDuelAssets.I_EXIT_MOMENT),
     category="global", priority=95,
 )
 page_draft_duel_exit.connect(page_town, leave_draft_duel, key="page_draft_duel_exit->page_town")

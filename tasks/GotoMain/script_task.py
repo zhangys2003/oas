@@ -12,6 +12,7 @@ from module.exception import (
 )
 from module.logger import logger
 from tasks.GameUi.game_ui import GameUi
+from tasks.GameUi.draft_duel import DraftDuelExitCancelled
 from tasks.GameUi.page import page_main
 from tasks.Restart.server_update import (
     delay_pending_tasks_for_server_update,
@@ -25,6 +26,9 @@ class ScriptTask(GameUi):
         self.device.stuck_record_clear()
         try:
             self.goto_page(page_main)
+        except DraftDuelExitCancelled:
+            logger.info('DraftDuel: exit canceled; keep game in the lobby during idle wait')
+            raise TaskEnd('DraftDuel exit canceled; stay in lobby')
         except (GamePageUnknownError, GameStuckError, GameTooManyClickError, GameNotRunningError) as e:
             # 异常兑换：若处于停服窗口期，把"游戏页面异常 / 卡死 / 未运行"统一延后而不是抛回 Scheduler 触发 Restart
             if is_server_update_window() and self._delay_for_server_update(

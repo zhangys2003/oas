@@ -6,10 +6,19 @@ from datetime import datetime, timedelta
 from module.exception import TaskEnd
 from module.logger import logger
 from tasks.DraftDuel.config import DraftDuelConfig
+from tasks.GameUi.draft_duel import DraftDuelExitCancelled
 from tasks.GameUi.page import page_draft_duel, page_town
 
 
 class DraftDuelLifecycleMixin:
+    def _finish_at_town_or_stay_in_lobby(self):
+        try:
+            self.goto_page(page_town)
+        except DraftDuelExitCancelled:
+            logger.info('DraftDuel: exit canceled; finish task in the lobby')
+        self.set_next_run(task='DraftDuel', success=True, finish=True)
+        raise TaskEnd('DraftDuel')
+
     @staticmethod
     def _completion_target(con: DraftDuelConfig) -> tuple[int, bool]:
         raw = int(con.completion_count)
@@ -95,9 +104,7 @@ class DraftDuelLifecycleMixin:
             completed += 1
             logger.info(f'DraftDuel: match {completed}/{target_label} finished')
 
-        self.goto_page(page_town)
-        self.set_next_run(task='DraftDuel', success=True, finish=True)
-        raise TaskEnd('DraftDuel')
+        self._finish_at_town_or_stay_in_lobby()
 
     def _run_member(self, con: DraftDuelConfig):
         # 队员不用进大厅，原地等队长的组队邀请
@@ -147,9 +154,7 @@ class DraftDuelLifecycleMixin:
             if not self._save_game_record() and getattr(self, '_match_record', None):
                 self._match_record.save(self._run_wins, self._run_losses)
             completed += 1
-        self.goto_page(page_town)
-        self.set_next_run(task='DraftDuel', success=True, finish=True)
-        raise TaskEnd('DraftDuel')
+        self._finish_at_town_or_stay_in_lobby()
 
     def _resume_match(self) -> bool:
         """重启后如果已经在半局里，直接续接，不重新选人。"""
